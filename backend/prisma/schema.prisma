@@ -1,0 +1,153 @@
+// ============================================================
+// ETA Platform — Prisma Schema
+// SQLite (file-based, no external DB required)
+// Recursive OrgUnit adjacency tree
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// ─── OrgUnit (Recursive Adjacency Tree) ──────────────────────
+
+model OrgUnit {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  nameEn      String
+  nameAm      String
+  mandateEn   String?
+  mandateAm   String?
+  // tier: GOVERNANCE | EXECUTIVE | EXEC_STAFF | DDG_DIVISION | DEPARTMENT | WORK_PROCESS | CROSS_CUTTING | REGIONAL
+  tier        String
+  // domain: GOVERNANCE | EXECUTIVE_SUPPORT | TECHNICAL_REGULATION | INSPECTION_COMPLIANCE | ADMIN_SUPPORT | CROSS_CUTTING | REGIONAL
+  domain      String
+  sortOrder    Int       @default(0)
+
+  // Self-referential parent/children
+  parentId    String?
+  parent      OrgUnit?  @relation("OrgTree", fields: [parentId], references: [id])
+  children    OrgUnit[] @relation("OrgTree")
+
+  // Head of unit (one-to-one: unique)
+  headId      String?   @unique
+  head        User?     @relation("UnitHead", fields: [headId], references: [id])
+
+  // Staff assigned to this unit
+  staff       User[]    @relation("UnitStaff")
+
+  // Tasks under this unit
+  tasks       Task[]
+
+  // Reports filed by/for this unit
+  reports     Report[]
+
+  // KPI snapshot (denormalized for speed)
+  kpiCompletion   Float   @default(0)
+  kpiCompliance   Float   @default(0)
+  kpiInspections  Int     @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([parentId])
+  @@index([slug])
+  @@index([tier])
+  @@index([domain])
+}
+
+// ─── User ────────────────────────────────────────────────────
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  nameEn      String
+  nameAm      String
+  // role: ADMIN | DIRECTOR_GENERAL | DEPUTY_DG | DIRECTORATE_HEAD | DEPARTMENT_HEAD | UNIT_LEAD | REGIONAL_OFFICER
+  role        String   @default("UNIT_LEAD")
+  avatarUrl   String?
+
+  // Unit this user leads
+  ledUnit     OrgUnit? @relation("UnitHead")
+
+  // Unit this user belongs to
+  unitId      String?
+  unit        OrgUnit? @relation("UnitStaff", fields: [unitId], references: [id])
+
+  assignedTasks  Task[]   @relation("TaskAssignee")
+  createdTasks   Task[]   @relation("TaskCreator")
+  reports        Report[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([role])
+  @@index([unitId])
+}
+
+// ─── Task (Kanban) ────────────────────────────────────────────
+
+model Task {
+  id          String     @id @default(cuid())
+  titleEn     String
+  titleAm     String
+  descriptionEn String?
+  descriptionAm String?
+  // status: PENDING | IN_PROGRESS | REVIEW | APPROVED
+  status      String     @default("PENDING")
+  priority    String     @default("MEDIUM")
+  dueDate     DateTime?
+
+  unitId      String
+  unit        OrgUnit    @relation(fields: [unitId], references: [id])
+
+  assigneeId  String?
+  assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  creatorId   String?
+  creator     User?      @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([unitId])
+  @@index([status])
+}
+
+// ─── Report ───────────────────────────────────────────────────
+
+model Report {
+  id          String     @id @default(cuid())
+  titleEn     String
+  titleAm     String
+  bodyEn      String?
+  bodyAm      String?
+  // type: FIELD | COMPLIANCE | INSPECTION | ANNUAL
+  type        String     @default("FIELD")
+  fileUrl     String?
+
+  unitId      String
+  unit        OrgUnit    @relation(fields: [unitId], references: [id])
+
+  authorId    String?
+  author      User?      @relation(fields: [authorId], references: [id])
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([unitId])
+  @@index([type])
+}
+
+// ─── SiteSettings ────────────────────────────────────────────
+
+model SiteSettings {
+  id          String   @id @default("singleton")
+  logoUrl     String?
+  updatedAt   DateTime @updatedAt
+}

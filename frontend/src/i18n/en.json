@@ -1,0 +1,160 @@
+{
+  "appName": "Ethiopian Technology Authority",
+  "appNameShort": "ETA",
+  "tagline": "Regulating Technology for a Prosperous Ethiopia",
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "gallery": "Gallery",
+    "orgChart": "Org Chart",
+    "serviceRadiation": "Radiation & Nuclear",
+    "serviceIndustrial": "Industrial Sector",
+    "directory": "Directory",
+    "regionalBranches": "Regional Branches",
+    "contact": "Contact Us",
+    "login": "Login",
+    "logout": "Logout",
+    "settings": "Settings"
+  },
+  "search": {
+    "placeholder": "Search units, departments... (⌘K)",
+    "noResults": "No results found",
+    "hint": "Press ⌘K or Ctrl+K to open search"
+  },
+  "tiers": {
+    "GOVERNANCE": "Governance",
+    "EXECUTIVE": "Executive Leadership",
+    "EXEC_STAFF": "Executive Staff",
+    "DDG_DIVISION": "DDG Division",
+    "DEPARTMENT": "Department",
+    "WORK_PROCESS": "Work-Process Unit",
+    "CROSS_CUTTING": "Cross-Cutting Directorate",
+    "REGIONAL": "Regional Branch"
+  },
+  "domains": {
+    "GOVERNANCE": "Executive & Governance",
+    "EXECUTIVE_SUPPORT": "Executive Support",
+    "TECHNICAL_REGULATION": "Technical Regulation",
+    "INSPECTION_COMPLIANCE": "Inspection & Compliance",
+    "ADMIN_SUPPORT": "Admin & Support Services",
+    "CROSS_CUTTING": "Cross-Cutting",
+    "REGIONAL": "Branches & Regional Offices"
+  },
+  "unit": {
+    "mandate": "Mandate",
+    "head": "Unit Head",
+    "staff": "Staff",
+    "children": "Sub-Units",
+    "tasks": "Tasks",
+    "reports": "Reports",
+    "kpi": {
+      "completion": "Completion Rate",
+      "compliance": "Compliance Score",
+      "inspections": "Active Inspections"
+    },
+    "tabs": {
+      "overview": "Overview & KPIs",
+      "tasks": "Work-Process & Tasks",
+      "staff": "Assigned Staff",
+      "reports": "Reports"
+    },
+    "actions": {
+      "addWorkProcess": "+ Add Work Process",
+      "assignTask": "+ Assign Task",
+      "submitReport": "+ Submit Report"
+    }
+  },
+  "tasks": {
+    "status": {
+      "PENDING": "Pending",
+      "IN_PROGRESS": "In Progress",
+      "REVIEW": "Review",
+      "APPROVED": "Approved"
+    },
+    "priority": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    }
+  },
+  "reports": {
+    "types": {
+      "FIELD": "Field Report",
+      "COMPLIANCE": "Compliance Report",
+      "INSPECTION": "Inspection Report",
+      "ANNUAL": "Annual Report"
+    }
+  },
+  "auth": {
+    "login": "Sign In",
+    "loginTitle": "Welcome to ETA Platform",
+    "loginSubtitle": "Sign in to access the Ethiopian Technology Authority enterprise platform",
+    "email": "Email Address",
+    "password": "Password",
+    "demoLogin": "Demo Sign In",
+    "demoHint": "Click any role below for instant access",
+    "signingIn": "Signing in...",
+    "logout": "Sign Out"
+  },
+  "roles": {
+    "ADMIN": "System Admin",
+    "DIRECTOR_GENERAL": "Director General",
+    "DEPUTY_DG": "Deputy Director General",
+    "DIRECTORATE_HEAD": "Directorate Head",
+    "DEPARTMENT_HEAD": "Department Head",
+    "UNIT_LEAD": "Unit Lead",
+    "REGIONAL_OFFICER": "Regional Officer"
+  },
+  "home": {
+    "heroTitle": "Ethiopian Technology Authority",
+    "heroSubtitle": "Regulating Technology for National Progress",
+    "stats": {
+      "units": "Organizational Units",
+      "staff": "Staff Members",
+      "regions": "Regional Offices",
+      "departments": "Departments"
+    },
+    "quickLinks": "Quick Links",
+    "recentActivity": "Recent Activity"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry",
+    "back": "Back",
+    "viewAll": "View All",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "noData": "No data available",
+    "learnMore": "Learn More",
+    "viewUnit": "View Unit"
+  },
+  "orgChart": {
+    "title": "Organizational Chart",
+    "subtitle": "Interactive visual map of ETA's structure",
+    "filters": "Filter by Division",
+    "all": "All Divisions",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "fitView": "Fit View",
+    "minimap": "Toggle Minimap"
+  },
+  "directory": {
+    "title": "Unit Directory",
+    "subtitle": "All ETA organizational units at a glance",
+    "groupBy": "Group by Tier",
+    "viewCard": "View Unit"
+  },
+  "regional": {
+    "title": "Branches & Regional Offices",
+    "subtitle": "ETA field operations across Ethiopia",
+    "officesAcross": "offices across the country"
+  }
+}
