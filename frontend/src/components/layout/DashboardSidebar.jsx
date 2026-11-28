@@ -1,0 +1,344 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard, Building2, Zap, Factory,
+  Newspaper, Calendar, Briefcase,
+  BookOpen, FileText, BarChart2, FolderOpen,
+  Images, HelpCircle, Users, MapPin,
+  Network, Grid3x3, LogIn, LogOut,
+  ChevronRight, ChevronLeft, ChevronDown,
+  Search, Calendar as CalendarIcon,
+} from "lucide-react";
+import ETALogo from "@/components/brand/ETALogo";
+import { useAuth } from "@/contexts/AuthContext";
+import { orgApi } from "@/lib/api";
+import { getName, getDomainColor, cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
+
+// ─── All nav groups ───────────────────────────────────────────
+const NAV_GROUPS = [
+  {
+    groupEn: null, groupAm: null, // no header for first group
+    items: [
+      { to: "/",     icon: LayoutDashboard, labelEn: "Home",     labelAm: "መነሻ" },
+    ],
+  },
+  {
+    groupEn: "About ETA", groupAm: "ስለ ኢቴአ",
+    items: [
+      { to: "/about",                icon: Building2,    labelEn: "Overview",             labelAm: "አጠቃላይ እይታ" },
+      { to: "/about/vision-mission", icon: ChevronRight, labelEn: "Vision & Mission",      labelAm: "ራዕይ እና ተልዕኮ", indent: true },
+      { to: "/about/dg-message",     icon: ChevronRight, labelEn: "DG Message",            labelAm: "የዋና ዳይሬክተር", indent: true },
+      { to: "/about/leadership",     icon: ChevronRight, labelEn: "Leadership",            labelAm: "አመራሩ", indent: true },
+      { to: "/about/structure",      icon: Network,      labelEn: "Org Structure",         labelAm: "ድርጅታዊ መዋቅር" },
+    ],
+  },
+  {
+    groupEn: "Services", groupAm: "አገልግሎቶች",
+    items: [
+      { to: "/services/radiation-nuclear", icon: Zap,     labelEn: "Radiation & Nuclear", labelAm: "ጨረራ እና ኒውክሌር" },
+      { to: "/services/industrial",        icon: Factory,  labelEn: "Industrial Sector",   labelAm: "ኢንዱስትሪ ዘርፍ" },
+    ],
+  },
+  {
+    groupEn: "News", groupAm: "ዜናዎች",
+    items: [
+      { to: "/news/latest",    icon: Newspaper,  labelEn: "Latest News",  labelAm: "አዳዲስ ዜናዎች" },
+      { to: "/news/events",    icon: Calendar,   labelEn: "Events",        labelAm: "ዝግጅቶች" },
+      { to: "/news/vacancies", icon: Briefcase,  labelEn: "Vacancies",     labelAm: "ክፍት ቦታዎች" },
+    ],
+  },
+  {
+    groupEn: "Resources", groupAm: "ሀብቶች",
+    items: [
+      { to: "/resources/publications", icon: BookOpen,   labelEn: "Publications",          labelAm: "ህትመቶች" },
+      { to: "/resources/regulations",  icon: FileText,   labelEn: "Regulations",           labelAm: "ደንቦች" },
+      { to: "/resources/reports",      icon: BarChart2,  labelEn: "Reports",               labelAm: "ሪፖርቶች" },
+      { to: "/resources/other",        icon: FolderOpen, labelEn: "Other Resources",        labelAm: "ሌሎቹ ሀብቶች" },
+    ],
+  },
+  {
+    groupEn: "Explore", groupAm: "ያስሱ",
+    items: [
+      { to: "/org-chart",          icon: Network,  labelEn: "Org Chart",        labelAm: "ድርጅት ቻርት" },
+      { to: "/directory",          icon: Grid3x3,  labelEn: "Directory",         labelAm: "ማውጫ" },
+      { to: "/regional-branches",  icon: MapPin,   labelEn: "Regional Branches", labelAm: "ክልላዊ ቅርንጫፎች" },
+      { to: "/gallery",            icon: Images,   labelEn: "Gallery",           labelAm: "ምስሎች" },
+      { to: "/faq",                icon: HelpCircle,labelEn: "FAQ",             labelAm: "ተደጋጋሚ ጥያቄዎች" },
+      { to: "/contact",            icon: Users,    labelEn: "Contact Us",        labelAm: "ያናግሩን" },
+    ],
+  },
+];
+
+// ─── Mini Calendar ────────────────────────────────────────────
+const DAYS_EN = ["S","M","T","W","T","F","S"];
+const MONTHS_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function MiniCalendar() {
+  const today = new Date();
+  const [cur, setCur] = useState({ y: today.getFullYear(), m: today.getMonth() });
+  const { y, m } = cur;
+  const firstDay = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const cells = Array(firstDay).fill(null).concat(Array.from({ length: days }, (_, i) => i + 1));
+  const isToday = (d) => d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
+
+  return (
+    <div className="px-2 py-3 border-t" style={{ borderColor: "rgba(13,148,136,0.2)", backgroundColor: "rgba(0,0,0,0.2)" }}>
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-1.5">
+          <CalendarIcon className="h-3 w-3" style={{ color: "#D97706" }} />
+          <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: "#D97706" }}>
+            {MONTHS_EN[m]} {y}
+          </span>
+        </div>
+        <div className="flex gap-0.5">
+          <button onClick={() => setCur(c => c.m === 0 ? { y: c.y-1, m: 11 } : { ...c, m: c.m-1 })}
+            className="p-0.5 rounded text-white/40 hover:text-white hover:bg-white/10 text-[10px]">‹</button>
+          <button onClick={() => setCur(c => c.m === 11 ? { y: c.y+1, m: 0 } : { ...c, m: c.m+1 })}
+            className="p-0.5 rounded text-white/40 hover:text-white hover:bg-white/10 text-[10px]">›</button>
+        </div>
+      </div>
+      <div className="grid grid-cols-7 mb-1">
+        {DAYS_EN.map((d, i) => (
+          <div key={i} className={cn("text-center text-[9px] font-bold", i===0||i===6?"text-red-400/60":"text-white/30")}>{d}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-y-0.5">
+        {cells.map((day, idx) => !day ? <div key={`e-${idx}`}/> : (
+          <div key={idx}
+            className={cn("flex items-center justify-center h-5 w-full rounded text-[10px] font-medium transition-all cursor-default",
+              isToday(day) ? "text-white font-black" : "text-white/55 hover:bg-white/10",
+              idx%7===0||idx%7===6 ? "text-red-400/50" : ""
+            )}
+            style={isToday(day) ? { backgroundColor: "#D97706" } : {}}>
+            {day}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Org Tree Node ────────────────────────────────────────────
+function TreeNode({ node, depth, lang }) {
+  const [open, setOpen] = useState(depth < 1);
+  const location = useLocation();
+  const isActive = location.pathname === `/units/${node.slug}`;
+  const hasChildren = node.children?.length > 0;
+  const color = getDomainColor(node.domain);
+
+  return (
+    <div>
+      <div className="flex items-center gap-1 rounded-lg cursor-pointer transition-all"
+        style={{ paddingLeft: `${8+depth*8}px`, paddingRight:4, paddingTop:3, paddingBottom:3,
+          ...(isActive ? { backgroundColor:"rgba(13,148,136,0.2)", borderLeft:"2px solid #0D9488" } : {}) }}
+        onMouseEnter={e => { if(!isActive) e.currentTarget.style.backgroundColor="rgba(255,255,255,0.06)"; }}
+        onMouseLeave={e => { if(!isActive) e.currentTarget.style.backgroundColor="transparent"; }}
+      >
+        {hasChildren ? (
+          <button onClick={() => setOpen(p => !p)} className="p-0.5 rounded shrink-0">
+            <motion.div animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.15 }}>
+              <ChevronRight className="h-2.5 w-2.5 text-white/25"/>
+            </motion.div>
+          </button>
+        ) : <span className="w-3.5 shrink-0"/>}
+        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: color.bg }}/>
+        <Link to={`/units/${node.slug}`}
+          className={cn("flex-1 truncate text-[11px] leading-tight py-0.5 transition-colors",
+            isActive ? "text-[#0D9488] font-semibold" : "text-white/55 hover:text-white/80")}>
+          {getName(node, lang)}
+        </Link>
+      </div>
+      <AnimatePresence initial={false}>
+        {open && hasChildren && (
+          <motion.div initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}}
+            exit={{height:0,opacity:0}} transition={{duration:0.18}} className="overflow-hidden">
+            {node.children.map(c => <TreeNode key={c.id} node={c} depth={depth+1} lang={lang}/>)}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ─── Main Sidebar ─────────────────────────────────────────────
+export default function DashboardSidebar({ open, onClose, collapsed, onToggleCollapse }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const am = lang === "am";
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [tree, setTree] = useState([]);
+  const [treeOpen, setTreeOpen] = useState(false);
+
+  useEffect(() => { orgApi.tree().then(r => setTree(r.data)).catch(() => {}); }, []);
+  useEffect(() => { onClose?.(); }, [location.pathname]);
+
+  const handleLogout = () => { logout(); navigate("/login"); };
+
+  const W = collapsed ? "w-14" : "w-60";
+
+  return (
+    <>
+      {/* Mobile overlay */}
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+            className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={onClose}/>
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          "fixed left-0 top-0 z-40 h-screen flex flex-col shrink-0 transition-all duration-200",
+          "md:static md:z-auto",
+          W,
+          open ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        )}
+        style={{
+          backgroundColor: "#0F2A4A",
+          backgroundImage: "linear-gradient(180deg,#0F2A4A 0%,#0c2340 100%)",
+          borderRight: "1px solid rgba(13,148,136,0.2)",
+        }}
+      >
+        {/* ── Logo + collapse btn ── */}
+        <div className="h-12 flex items-center justify-between px-3 shrink-0 border-b"
+          style={{ borderColor: "rgba(13,148,136,0.2)" }}>
+          <button
+            onClick={onToggleCollapse}
+            className="hidden md:flex p-1.5 rounded-lg text-white/50 hover:bg-white/10 hover:text-white transition-colors shrink-0"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? <ChevronRight className="h-4 w-4"/> : <ChevronLeft className="h-4 w-4"/>}
+          </button>
+        </div>
+
+        {/* ── Scrollable nav ── */}
+        <div className="flex-1 overflow-y-auto scrollbar-thin py-2 min-h-0"
+          style={{ scrollbarWidth:"thin", scrollbarColor:"rgba(255,255,255,0.1) transparent" }}>
+
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={gi} className={cn("mb-1", gi > 0 && "mt-2")}>
+              {/* Group header */}
+              {group.groupEn && !collapsed && (
+                <p className={`px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-widest ${am ? "font-ethiopic" : ""}`}
+                  style={{ color: "rgba(13,148,136,0.7)" }}>
+                  {am ? group.groupAm : group.groupEn}
+                </p>
+              )}
+              {/* Items */}
+              {group.items.map(({ to, icon: Icon, labelEn, labelAm, indent }) => {
+                const active = to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
+                return (
+                  <Link key={to} to={to}
+                    className={cn(
+                      "flex items-center rounded-lg mx-1.5 my-0.5 transition-all group",
+                      collapsed ? "justify-center px-1.5 py-2" : indent ? "px-3 py-1.5 ml-4" : "px-2.5 py-1.5",
+                    )}
+                    style={active
+                      ? { backgroundColor:"#D97706", color:"#fff", fontWeight:700 }
+                      : { color:"rgba(255,255,255,0.65)" }
+                    }
+                    onMouseEnter={e => { if(!active) e.currentTarget.style.backgroundColor="rgba(255,255,255,0.08)"; }}
+                    onMouseLeave={e => { if(!active) e.currentTarget.style.backgroundColor="transparent"; }}
+                    title={collapsed ? (am ? labelAm : labelEn) : undefined}
+                  >
+                    <Icon className={cn("shrink-0 transition-colors",
+                      collapsed ? "h-4 w-4" : indent ? "h-3 w-3 mr-2" : "h-3.5 w-3.5 mr-2.5"
+                    )}
+                      style={{ color: active ? "#fff" : "#0D9488" }}/>
+                    {!collapsed && (
+                      <span className={cn("text-xs truncate leading-tight", am && !indent ? "font-ethiopic" : "")}>
+                        {am ? labelAm : labelEn}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+
+          {/* ── Org Unit Tree section ── */}
+          {!collapsed && (
+            <div className="mt-2 mx-1.5">
+              <button
+                onClick={() => setTreeOpen(o => !o)}
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all"
+                style={{ color: "rgba(13,148,136,0.8)" }}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor="rgba(255,255,255,0.06)"}
+                onMouseLeave={e => e.currentTarget.style.backgroundColor="transparent"}
+              >
+                <Grid3x3 className="h-3.5 w-3.5 shrink-0" style={{ color:"#0D9488" }}/>
+                <span className="flex-1 text-left uppercase tracking-widest text-[9px]" style={{ color:"rgba(13,148,136,0.7)" }}>
+                  {am ? "ድርጅታዊ ክፍሎች" : "Org Units"}
+                </span>
+                <motion.div animate={{ rotate: treeOpen ? 90 : 0 }} transition={{ duration:0.15 }}>
+                  <ChevronRight className="h-3 w-3" style={{ color:"rgba(13,148,136,0.5)" }}/>
+                </motion.div>
+              </button>
+              <AnimatePresence initial={false}>
+                {treeOpen && (
+                  <motion.div initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}}
+                    exit={{height:0,opacity:0}} transition={{duration:0.2}} className="overflow-hidden">
+                    <div className="mt-1 space-y-0">
+                      {tree.map(node => <TreeNode key={node.id} node={node} depth={0} lang={lang}/>)}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+
+        {/* ── Bottom: User + Calendar ── */}
+        {!collapsed && (
+          <>
+            {/* User profile / login */}
+            <div className="px-2 py-2 border-t" style={{ borderColor:"rgba(255,255,255,0.08)" }}>
+              {user ? (
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg"
+                    style={{ backgroundColor:"rgba(13,148,136,0.1)" }}>
+                    <div className="h-7 w-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
+                      style={{ backgroundColor:"#0D9488" }}>
+                      {(user.nameEn||"U")[0]}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-white/90 truncate">{user.nameEn}</p>
+                      <p className="text-[10px] truncate" style={{ color:"#0D9488" }}>{user.role}</p>
+                    </div>
+                  </div>
+                  <button onClick={handleLogout}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                    style={{ color:"rgba(248,113,113,0.9)" }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor="rgba(248,113,113,0.1)"}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor="transparent"}>
+                    <LogOut className="h-3.5 w-3.5 shrink-0"/>
+                    {am ? "ውጣ" : "Logout"}
+                  </button>
+                </div>
+              ) : (
+                <Link to="/login"
+                  className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-bold w-full transition-all"
+                  style={{ backgroundColor:"rgba(217,119,6,0.15)", color:"#D97706", border:"1px solid rgba(217,119,6,0.3)" }}
+                  onMouseEnter={e => { e.currentTarget.style.backgroundColor="#D97706"; e.currentTarget.style.color="#fff"; }}
+                  onMouseLeave={e => { e.currentTarget.style.backgroundColor="rgba(217,119,6,0.15)"; e.currentTarget.style.color="#D97706"; }}>
+                  <LogIn className="h-3.5 w-3.5"/>
+                  {am ? "ስግባ" : "Login"}
+                </Link>
+              )}
+            </div>
+
+            {/* Mini Calendar */}
+            <MiniCalendar/>
+          </>
+        )}
+      </aside>
+    </>
+  );
+}

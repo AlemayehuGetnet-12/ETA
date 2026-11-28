@@ -10,10 +10,50 @@ import {
 import DomainBadge from "@/components/ui/DomainBadge";
 import { orgApi } from "@/lib/api";
 import { getName, getDomainColor, cn } from "@/lib/utils";
-import { GALLERY_IMAGES } from "./GalleryPage";
 
-// ── Hero slides — first 6 images from the Gallery ────────────
-const HERO_SLIDES = GALLERY_IMAGES.slice(0, 6);
+// ── Local assets from src/assets ─────────────────────────────
+import img1     from "@/assets/5.jpg";
+import img2     from "@/assets/6.jpg";
+import img3     from "@/assets/7.jpg";
+import imgETA   from "@/assets/3.jpg";
+import imgLogoJpg from "@/assets/4.jpg";
+
+// ── Hero slides — real local images ──────────────────────────
+const HERO_SLIDES = [
+  {
+    id: 1, src: imgETA,
+    titleEn: "Ethiopian Technology Authority",
+    titleAm: "የኢትዮጵያ ቴክኖሎጂ ባለስልጣን",
+    catEn: "Official",    catAm: "ኦፊሴላዊ",
+  },
+  {
+    id: 2, src: img1,
+    titleEn: "Regulatory Excellence",
+    titleAm: "የቁጥጥር ምርጥነት",
+    catEn: "Services",    catAm: "አገልግሎቶች",
+  },
+  {
+    id: 3, src: img2,
+    titleEn: "Technology Inspection",
+    titleAm: "ቴክኖሎጂ ኢንስፔክሽን",
+    catEn: "Inspection",  catAm: "ኢንስፔክሽን",
+  },
+  {
+    id: 4, src: img3,
+    titleEn: "Safety & Compliance",
+    titleAm: "ደህንነትና ተሟሟቅ",
+    catEn: "Compliance",  catAm: "ተሟሟቅ",
+  },
+];
+
+// ── Photos strip on homepage ──────────────────────────────────
+const HOME_PHOTOS = [
+  { id:1, src: imgETA,     captionEn: "ETA Headquarters", captionAm: "ኢቴአ ዋና መ/ቤት" },
+  { id:2, src: img1,       captionEn: "Regulatory Work",  captionAm: "የቁጥጥር ሥራ" },
+  { id:3, src: img2,       captionEn: "Technology Inspection", captionAm: "ቴክ. ኢንስፔክሽን" },
+  { id:4, src: img3,       captionEn: "Field Operations",  captionAm: "የሜዳ ሥራዎች" },
+  { id:5, src: imgLogoJpg, captionEn: "ETA Brand",         captionAm: "ኢቴአ ምልክት" },
+];
 
 const FEATURED_UNITS = [
   "director-general",
@@ -43,6 +83,7 @@ function HeroSlider({ am, t }) {
 
   return (
     <section className="relative overflow-hidden" style={{ height: "88vh", minHeight: 480, maxHeight: 760 }}>
+
       {/* Background image with crossfade */}
       <AnimatePresence mode="sync">
         <motion.div
@@ -78,22 +119,16 @@ function HeroSlider({ am, t }) {
             transition={{ duration: 0.5 }}
           >
             {/* Category pill */}
-            
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-5"
               style={{ backgroundColor: "rgba(13,148,136,0.3)", color: "#0D9488", border: "1px solid rgba(13,148,136,0.4)" }}>
               <Images className="h-3.5 w-3.5" />
-              {am ? slide.categoryAm : slide.categoryEn}
+              {am ? slide.catAm : slide.catEn}
             </div>
 
             {/* Title */}
-            <marquee direction="right" 
-            scrollAmount="20"> 
-          
-           
             <h1 className={`text-4xl md:text-6xl font-black text-white leading-tight max-w-3xl mb-3 ${am ? "font-ethiopic" : ""}`}>
               {am ? "የኢትዮጵያ ቴክኖሎጂ ባለስልጣን" : "Ethiopian Technology Authority"}
             </h1>
-              </marquee>
             <p className={`text-xl ${am ? "" : "font-ethiopic"} mb-2`} style={{ color: "rgba(255,255,255,0.65)" }}>
               {am ? "Ethiopian Technology Authority" : "የኢትዮጵያ ቴክኖሎጂ ባለስልጣን"}
             </p>
@@ -270,21 +305,24 @@ export default function HomePage() {
               {am ? "ሁሉንም ይመልከቱ" : "View All"} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {GALLERY_IMAGES.slice(0, 6).map((img, i) => (
-              <Link key={img.id} to="/gallery"
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {HOME_PHOTOS.map((photo, i) => (
+              <Link key={photo.id} to="/gallery"
                 className="group relative overflow-hidden rounded-xl aspect-square block"
-                style={{ border: "1px solid rgba(13,148,136,0.15)" }}>
+                style={{ border: "1px solid rgba(13,148,136,0.2)" }}>
                 <motion.img
-                  src={img.thumb}
-                  alt={am ? img.titleAm : img.titleEn}
+                  src={photo.src}
+                  alt={am ? photo.captionAm : photo.captionEn}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.05 }}
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.08 }}
                   loading="lazy"
                 />
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-                  style={{ backgroundColor: "rgba(15,42,74,0.6)" }}>
-                  <Images className="h-6 w-6 text-white" />
+                {/* Caption overlay on hover */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-end pb-3 px-2"
+                  style={{ background: "linear-gradient(to top,rgba(15,42,74,0.85),transparent)" }}>
+                  <p className={`text-white text-xs font-semibold text-center ${am ? "font-ethiopic" : ""}`}>
+                    {am ? photo.captionAm : photo.captionEn}
+                  </p>
                 </div>
               </Link>
             ))}

@@ -19,7 +19,7 @@ const BRANCH_META = {
   "branch-dire-dawa":   { region: "Dire Dawa",   regionAm: "ድሬዳዋ",   staff: 10 },
   "branch-mekelle":     { region: "Tigray",      regionAm: "ትግራይ",   staff: 11 },
   "branch-jimma":       { region: "South-West",  regionAm: "ደቡብ ምዕራብ", staff: 9 },
-  "branch-jijiga":     { region: "Somali",      regionAm: "ሶማሌ",    staff: 8 },
+  "branch-jigjiga":     { region: "Somali",      regionAm: "ሶማሌ",    staff: 8 },
 };
 
 export default function RegionalBranchDetailPage() {

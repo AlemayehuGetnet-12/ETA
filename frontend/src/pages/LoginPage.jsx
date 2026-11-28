@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { LogIn, Loader2, ChevronRight } from "lucide-react";
 import ETALogo from "@/components/brand/ETALogo";
 import { useAuth } from "@/contexts/AuthContext";
+import bgImg from "@/assets/bg.jpg";
 
 const DEMO_ROLES = [
   { role: "ADMIN",             color: "#15803D", email: "admin@eta.gov.et" },
@@ -48,11 +49,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#15803D] via-[#EAB308] to-[#DC2626] flex items-center justify-center p-4">
+    <div
+      className="min-h-screen flex items-center justify-center p-4 relative"
+      style={{
+        backgroundImage: `url(${bgImg})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      {/* Dark overlay so the form is always readable */}
+      <div className="absolute inset-0" style={{ backgroundColor: "rgba(10,25,55,0.62)" }} />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md relative z-10"
       >
         {/* Card */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
@@ -136,7 +148,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-white/50 mt-4">
+        <p className="text-center text-xs text-white/70 mt-4 drop-shadow">
           © {new Date().getFullYear()} Ethiopian Technology Authority · All rights reserved
         </p>
       </motion.div>
