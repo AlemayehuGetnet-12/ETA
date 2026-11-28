@@ -27,3 +27,12 @@ frontend/.vite/
 
 # Uploads
 backend/uploads/
+
+# npm cache & lock (keep package.json only)
+package-lock.json
+frontend/package-lock.json
+backend/package-lock.json
+
+# Windows junction points (node_modules symlinked from C:\eta)
+frontend/node_modules/
+backend/node_modules/
