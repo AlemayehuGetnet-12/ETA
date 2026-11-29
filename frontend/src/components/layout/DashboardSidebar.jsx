@@ -208,6 +208,24 @@ export default function DashboardSidebar({ open, onClose, collapsed, onToggleCol
         {/* ── Logo + collapse btn ── */}
         <div className="h-12 flex items-center justify-between px-3 shrink-0 border-b"
           style={{ borderColor: "rgba(13,148,136,0.2)" }}>
+          {/* Brand name — visible when expanded */}
+          {!collapsed && (
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "rgba(13,148,136,0.2)" }}>
+                <span className="text-[9px] font-black" style={{ color: "#0D9488" }}>ETA</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[9px] font-ethiopic font-semibold leading-tight truncate" style={{ color: "#5EEAD4" }}>
+                  የኢትዮጵያ ቴክኖሎጂ ባለስልጣን
+                </p>
+                <p className="text-[8px] font-bold leading-tight truncate text-white/50">
+                  Ethiopian Technology Authority
+                </p>
+              </div>
+            </div>
+          )}
+          {/* Collapse toggle */}
           <button
             onClick={onToggleCollapse}
             className="hidden md:flex p-1.5 rounded-lg text-white/50 hover:bg-white/10 hover:text-white transition-colors shrink-0"

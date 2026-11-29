@@ -12,47 +12,36 @@ import { orgApi } from "@/lib/api";
 import { getName, getDomainColor, cn } from "@/lib/utils";
 
 // ── Local assets from src/assets ─────────────────────────────
-import img1      from "@/assets/2.jpg";
-import img2      from "@/assets/3.jpg";
-import img3      from "@/assets/bg.jpg";
+import img1      from "@/assets/1.jpg";
+import img2      from "@/assets/2.jpg";
+import img3      from "@/assets/3.jpg";
+import img4      from "@/assets/4.jpg";
+import img5      from "@/assets/5.jpg";
+import img6      from "@/assets/6.jpg";
+import img7      from "@/assets/7.jpg";
+import img8      from "@/assets/8.jpg";
 import imgETA    from "@/assets/ETA.jpg";
-import imgLogoJpg from "@/assets/logo.jpg";
+import imgBg     from "@/assets/bg.jpg";
 
 // ── Hero slides — real local images ──────────────────────────
 const HERO_SLIDES = [
-  {
-    id: 1, src: imgETA,
-    titleEn: "Ethiopian Technology Authority",
-    titleAm: "የኢትዮጵያ ቴክኖሎጂ ባለስልጣን",
-    catEn: "Official",    catAm: "ኦፊሴላዊ",
-  },
-  {
-    id: 2, src: img1,
-    titleEn: "Regulatory Excellence",
-    titleAm: "የቁጥጥር ምርጥነት",
-    catEn: "Services",    catAm: "አገልግሎቶች",
-  },
-  {
-    id: 3, src: img2,
-    titleEn: "Technology Inspection",
-    titleAm: "ቴክኖሎጂ ኢንስፔክሽን",
-    catEn: "Inspection",  catAm: "ኢንስፔክሽን",
-  },
-  {
-    id: 4, src: img3,
-    titleEn: "Safety & Compliance",
-    titleAm: "ደህንነትና ተሟሟቅ",
-    catEn: "Compliance",  catAm: "ተሟሟቅ",
-  },
+  { id: 1, src: imgETA,  titleEn: "Ethiopian Technology Authority", titleAm: "የኢትዮጵያ ቴክኖሎጂ ባለስልጣን", catEn: "Official",    catAm: "ኦፊሴላዊ" },
+  { id: 2, src: img1,    titleEn: "Regulatory Excellence",          titleAm: "የቁጥጥር ምርጥነት",          catEn: "Regulation",  catAm: "ቁጥጥር" },
+  { id: 3, src: img3,    titleEn: "Laboratory & Inspection",        titleAm: "ላቦራቶሪ እና ኢንስፔክሽን",    catEn: "Lab",         catAm: "ላቦ" },
+  { id: 4, src: img5,    titleEn: "Safety & Compliance",            titleAm: "ደህንነትና ተሟሟቅ",           catEn: "Compliance",  catAm: "ተሟሟቅ" },
+  { id: 5, src: imgBg,   titleEn: "Technology Governance",          titleAm: "ቴክኖሎጂ አስተዳደር",         catEn: "Governance",  catAm: "አስተዳደር" },
 ];
 
-// ── Photos strip on homepage ──────────────────────────────────
+// ── Photos strip on homepage — 8 from the 13 local images ────
 const HOME_PHOTOS = [
-  { id:1, src: imgETA,     captionEn: "ETA Headquarters", captionAm: "ኢቴአ ዋና መ/ቤት" },
-  { id:2, src: img1,       captionEn: "Regulatory Work",  captionAm: "የቁጥጥር ሥራ" },
-  { id:3, src: img2,       captionEn: "Technology Inspection", captionAm: "ቴክ. ኢንስፔክሽን" },
-  { id:4, src: img3,       captionEn: "Field Operations",  captionAm: "የሜዳ ሥራዎች" },
-  { id:5, src: imgLogoJpg, captionEn: "ETA Brand",         captionAm: "ኢቴአ ምልክት" },
+  { id:1, src: img1, captionEn: "ETA Headquarters",       captionAm: "ኢቴአ ዋና መ/ቤት" },
+  { id:2, src: img2, captionEn: "Administration Building", captionAm: "የአስተዳደር ሕንፃ" },
+  { id:3, src: img3, captionEn: "Laboratory Work",         captionAm: "ላቦራቶሪ ሥራ" },
+  { id:4, src: img4, captionEn: "Inspection Team",         captionAm: "ኢንስፔክሽን ቡድን" },
+  { id:5, src: img5, captionEn: "Technology Regulation",   captionAm: "ቴክ. ቁጥጥር" },
+  { id:6, src: img6, captionEn: "Quality Testing",         captionAm: "ጥራት ሙከራ" },
+  { id:7, src: img7, captionEn: "Radiation Safety",        captionAm: "ጨረራ ደህንነት" },
+  { id:8, src: img8, captionEn: "Staff Training",          captionAm: "ሠራተኞች ሥልጠና" },
 ];
 
 const FEATURED_UNITS = [
@@ -304,7 +293,7 @@ export default function HomePage() {
               {am ? "ሁሉንም ይመልከቱ" : "View All"} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             {HOME_PHOTOS.map((photo, i) => (
               <Link key={photo.id} to="/gallery"
                 className="group relative overflow-hidden rounded-xl aspect-square block"

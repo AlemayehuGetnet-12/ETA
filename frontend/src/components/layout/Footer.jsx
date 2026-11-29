@@ -95,7 +95,7 @@ export default function Footer() {
           {/* ── Col 1: Brand + Contact ── */}
           <div className="space-y-3">
             <div>
-              <ETALogo size="sm" invert={true} />
+              <ETALogo size="sm" />
             </div>
 
             <p className={`text-xs leading-relaxed ${am ? "font-ethiopic" : ""}`}

@@ -309,12 +309,18 @@ export default function Navbar({ onSearchOpen }) {
               currentPath={location.pathname} accentColor="#0D9488"
               headerLabel={am?"ሀብቶች — ሰነዶች":"Resources"} />
 
-            {["/gallery","/faq","/contact"].map(to => (
+            {[
+              { to: "/org-chart", label: am ? "ድርጅት ቻርት" : "Org Chart" },
+              { to: "/directory", label: am ? "ማውጫ"       : "Directory" },
+              { to: "/gallery",   label: am ? "ምስሎች"       : "Gallery"   },
+              { to: "/faq",       label: "FAQ" },
+              { to: "/contact",   label: am ? "ያናግሩን"      : "Contact"   },
+            ].map(({ to, label }) => (
               <Link key={to} to={to}
                 className={cn("px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all",
                   location.pathname.startsWith(to) ? "bg-[#0D9488]/20 text-[#5EEAD4]" : "text-white/75 hover:text-white hover:bg-white/8"
                 )}>
-                {to === "/gallery" ? t("nav.gallery") : to === "/faq" ? "FAQ" : t("nav.contact")}
+                {label}
               </Link>
             ))}
 
