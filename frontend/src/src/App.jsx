@@ -1,0 +1,87 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import AppLayout from "@/components/layout/AppLayout";
+
+// Pages
+import HomePage from "@/pages/HomePage";
+import LoginPage from "@/pages/LoginPage";
+import FAQPage from "@/pages/FAQPage";
+import NotFoundPage from "@/pages/NotFoundPage";
+import ContactPage from "@/pages/ContactPage";
+import GalleryPage from "@/pages/GalleryPage";
+import OrgChartPage from "@/pages/OrgChartPage";
+import DirectoryPage from "@/pages/DirectoryPage";
+import UnitWorkspacePage from "@/pages/UnitWorkspacePage";
+
+// About
+import OverviewPage from "@/pages/about/OverviewPage";
+import VisionMissionPage from "@/pages/about/VisionMissionPage";
+import DGMessagePage from "@/pages/about/DGMessagePage";
+import LeadershipPage from "@/pages/about/LeadershipPage";
+import StructurePage from "@/pages/about/StructurePage";
+
+// Services
+import RadiationNuclearPage from "@/pages/services/RadiationNuclearPage";
+import IndustrialSectorPage from "@/pages/services/IndustrialSectorPage";
+
+// News
+import LatestNewsPage from "@/pages/news/LatestNewsPage";
+import EventsPage from "@/pages/news/EventsPage";
+import VacanciesPage from "@/pages/news/VacanciesPage";
+
+// Resources
+import PublicationsPage from "@/pages/resources/PublicationsPage";
+import RegulationsPage from "@/pages/resources/RegulationsPage";
+import ReportsPage from "@/pages/resources/ReportsPage";
+import OtherResourcesPage from "@/pages/resources/OtherResourcesPage";
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public standalone routes */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* App shell with Navbar + Sidebar + Footer */}
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+
+            {/* About */}
+            <Route path="/about"                element={<OverviewPage />} />
+            <Route path="/about/vision-mission" element={<VisionMissionPage />} />
+            <Route path="/about/dg-message"     element={<DGMessagePage />} />
+            <Route path="/about/leadership"     element={<LeadershipPage />} />
+            <Route path="/about/structure"      element={<StructurePage />} />
+
+            {/* Services */}
+            <Route path="/services/radiation-nuclear" element={<RadiationNuclearPage />} />
+            <Route path="/services/industrial"        element={<IndustrialSectorPage />} />
+
+            {/* News */}
+            <Route path="/news/latest"    element={<LatestNewsPage />} />
+            <Route path="/news/events"    element={<EventsPage />} />
+            <Route path="/news/vacancies" element={<VacanciesPage />} />
+
+            {/* Resources */}
+            <Route path="/resources/publications" element={<PublicationsPage />} />
+            <Route path="/resources/regulations"  element={<RegulationsPage />} />
+            <Route path="/resources/reports"      element={<ReportsPage />} />
+            <Route path="/resources/other"        element={<OtherResourcesPage />} />
+
+            {/* Other pages */}
+            <Route path="/faq"                       element={<FAQPage />} />
+            <Route path="/gallery"                   element={<GalleryPage />} />
+            <Route path="/contact"                   element={<ContactPage />} />
+            <Route path="/org-chart"                 element={<OrgChartPage />} />
+            <Route path="/directory"                 element={<DirectoryPage />} />
+            <Route path="/units/:slug"               element={<UnitWorkspacePage />} />
+
+            {/* 404 catch-all */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
