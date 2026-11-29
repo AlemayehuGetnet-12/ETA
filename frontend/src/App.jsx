@@ -12,8 +12,6 @@ import GalleryPage from "@/pages/GalleryPage";
 import OrgChartPage from "@/pages/OrgChartPage";
 import DirectoryPage from "@/pages/DirectoryPage";
 import UnitWorkspacePage from "@/pages/UnitWorkspacePage";
-import RegionalBranchesPage from "@/pages/RegionalBranchesPage";
-import RegionalBranchDetailPage from "@/pages/RegionalBranchDetailPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -78,8 +76,6 @@ export default function App() {
             <Route path="/org-chart"                 element={<OrgChartPage />} />
             <Route path="/directory"                 element={<DirectoryPage />} />
             <Route path="/units/:slug"               element={<UnitWorkspacePage />} />
-            <Route path="/regional-branches"         element={<RegionalBranchesPage />} />
-            <Route path="/regional-branches/:slug"   element={<RegionalBranchDetailPage />} />
 
             {/* 404 catch-all */}
             <Route path="*" element={<NotFoundPage />} />

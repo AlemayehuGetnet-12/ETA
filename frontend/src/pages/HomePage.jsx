@@ -12,11 +12,11 @@ import { orgApi } from "@/lib/api";
 import { getName, getDomainColor, cn } from "@/lib/utils";
 
 // ── Local assets from src/assets ─────────────────────────────
-import img1     from "@/assets/5.jpg";
-import img2     from "@/assets/6.jpg";
-import img3     from "@/assets/7.jpg";
-import imgETA   from "@/assets/3.jpg";
-import imgLogoJpg from "@/assets/4.jpg";
+import img1      from "@/assets/2.jpg";
+import img2      from "@/assets/3.jpg";
+import img3      from "@/assets/bg.jpg";
+import imgETA    from "@/assets/ETA.jpg";
+import imgLogoJpg from "@/assets/logo.jpg";
 
 // ── Hero slides — real local images ──────────────────────────
 const HERO_SLIDES = [
@@ -272,7 +272,6 @@ export default function HomePage() {
             {[
               { to: "/org-chart",          icon: Network,   labelKey: "nav.orgChart",         color: "#0F2A4A", desc: am ? "መስተጋብራዊ ድርጅት ቻርት" : "Interactive visual org diagram" },
               { to: "/directory",          icon: Grid3x3,   labelKey: "nav.directory",         color: "#0D9488", desc: am ? "የሚፈለጉ ክፍሎች ማውጫ" : "Searchable unit directory" },
-              { to: "/regional-branches",  icon: MapPin,    labelKey: "nav.regionalBranches",  color: "#D97706", desc: am ? "8 የክልል ጽ/ቤቶች" : "8 regional offices" },
             ].map(({ to, icon: Icon, labelKey, color, desc }) => (
               <Link key={to} to={to}
                 className="group flex items-center gap-4 p-5 rounded-xl bg-white hover:shadow-lg transition-all hover:-translate-y-0.5"

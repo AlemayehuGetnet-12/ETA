@@ -59,8 +59,7 @@ export default function CommandPalette({ open, onClose }) {
   }, [open, onClose]);
 
   const go = (unit) => {
-    const isRegional = unit.tier === "REGIONAL";
-    navigate(isRegional ? `/regional-branches/${unit.slug}` : `/units/${unit.slug}`);
+    navigate(`/units/${unit.slug}`);
     onClose();
   };
 

@@ -64,7 +64,6 @@ const NAV_GROUPS = [
     items: [
       { to: "/org-chart",          icon: Network,  labelEn: "Org Chart",        labelAm: "ድርጅት ቻርት" },
       { to: "/directory",          icon: Grid3x3,  labelEn: "Directory",         labelAm: "ማውጫ" },
-      { to: "/regional-branches",  icon: MapPin,   labelEn: "Regional Branches", labelAm: "ክልላዊ ቅርንጫፎች" },
       { to: "/gallery",            icon: Images,   labelEn: "Gallery",           labelAm: "ምስሎች" },
       { to: "/faq",                icon: HelpCircle,labelEn: "FAQ",             labelAm: "ተደጋጋሚ ጥያቄዎች" },
       { to: "/contact",            icon: Users,    labelEn: "Contact Us",        labelAm: "ያናግሩን" },

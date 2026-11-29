@@ -18,9 +18,7 @@ function OrgNode({ data }) {
   const lang = i18n.language;
 
   const handleClick = () => {
-    const to = data.tier === "REGIONAL"
-      ? `/regional-branches/${data.slug}`
-      : `/units/${data.slug}`;
+    const to = `/units/${data.slug}`;
     navigate(to);
   };
 
