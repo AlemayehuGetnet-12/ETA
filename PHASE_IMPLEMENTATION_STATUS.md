@@ -10,12 +10,13 @@
 | Property | Value |
 |---|---|
 | Project | Ethiopian Technology Authority — Enterprise Management System (ETA-EMS) |
-| Backend | Node.js 24 / Express 4/MU / Prisma 5 / SQLite (dev.db) |
+| Backend | Node.js 24 / Express 4/Multer/Nodemailer/Sharp/OpenApi/Swagger/Supertest/Wiston/Helmet/CORS/Pino/Socket.IO/Jest/vits/Redis/BullMQ / Prisma 5 / SQLite (dev.db) |
 | Frontend | React 18/Lucid React PDF/f/Storybook/TanStackTable/Framer Motion/Reacharts/ /Next.js/ Vite 5/Axios/Shadcn/ui/React hookform + Zod / Tailwind CSS 3 / React Router 6 |
 | Database | SQLite `C:\eta\backend\prisma\dev.db` (0.14 MB, seeded) |
 | Servers | Backend `:4000` (stopped), Frontend `:5173` (running) |
 | Auth | JWT (7-day), bcryptjs, localStorage |
 | i18n | EN + አማርኛ via i18next |
+
 | Repo | https://github.com/AlemayehuGetnet-12/ETA (main branch, should be pushed) |
 
 ---
@@ -239,10 +240,16 @@
 - [x] Audit-logs query API (admin/auditor, stats) ✅
 
 ### Phase 4 — Frontend Auth & Route Guards
-- [ ] `<ProtectedRoute>` component (redirects to /login if no token)
-- [ ] `<RoleRoute roles={[...]}>` for role-specific pages
-- [ ] Redirect `/admin/users` to 404 for non-admins
-- [ ] Token expiry detection + silent refresh
+- [x] `<ProtectedRoute>` component (redirects to /login if no token, preserves target, waits for mount-time verification) ✅
+- [x] `<RoleRoute allow={[...]}>` for role-specific pages (renders 404, not 403 — no route-existence leak) ✅
+- [x] `/admin/users` gated to SUPER_ADMIN / SYSTEM_ADMINISTRATOR (non-admins get 404) ✅
+- [x] `/profile` gated to authenticated users ✅
+- [x] Token expiry detection + silent refresh (interceptor retry + proactive timer 5 min before expiry) ✅
+- [x] AuthContext: `hasRole()`, `hasPermission()`, `isAdmin`, roleCodes; server-side logout revokes sessions ✅
+- [x] Login page: new 35-role codes with seeded demo accounts, session-expired notice, redirect back to target, already-authenticated redirect ✅
+- [x] Navbar / DashboardSidebar admin gating now uses `hasRole()` (SYSTEM_ADMINISTRATOR recognized) ✅
+- [x] UserManagementPage: multi-role `roleCodes` create, 8-char password minimum, validation error surfacing ✅
+- [x] i18n: role names for all seeded roles (EN + አማርኛ), session-expired strings ✅
 
 ### Phase 5 — Role & Permission Management UI
 - [ ] Role list / create / edit / delete page (SUPER_ADMIN)
@@ -429,3 +436,30 @@ node prisma/seed.js
 - `sync-to-e.js` / C:\eta dual-source — backend now canonical in `e:\Ethipian Thecnology Athority\backend`
 - PostgreSQL migration — Phase 13
 - Tests are a PowerShell smoke suite; Vitest suite is Phase 13
+
+---
+
+## PHASE 4 — FRONTEND AUTH & ROUTE GUARDS
+**Status: COMPLETE — build passes, full-stack flows verified through the Vite proxy**
+**Date: 2026-11-30**
+
+### Implementation
+| File | Change |
+|---|---|
+| `frontend/src/components/auth/ProtectedRoute.jsx` | New — auth gate with loading state and `state.from` preservation |
+| `frontend/src/components/auth/RoleRoute.jsx` | New — role gate rendering 404 on mismatch (no 403 leak) |
+| `frontend/src/lib/api.js` | Silent refresh: single-flight `/auth/refresh-token` on 401, original request retried; proactive refresh 5 min before JWT expiry (`tokenExpiresAt`); `clearAuthState`; API clients added for roles, permissions, departments, employees, notifications, content |
+| `frontend/src/contexts/AuthContext.jsx` | Refresh-token persistence, `hasRole`/`hasPermission`/`isAdmin`/`roleCodes`, `logout()` revokes server sessions, 401 event redirects to `/login?expired=1` |
+| `frontend/src/App.jsx` | `/profile` → ProtectedRoute; `/admin/users` → RoleRoute(SUPER_ADMIN, SYSTEM_ADMINISTRATOR, ADMIN) |
+| `frontend/src/pages/LoginPage.jsx` | Seeded demo roles (7), session-expired banner, target redirect, logged-in redirect |
+| `frontend/src/pages/admin/UserManagementPage.jsx` | roleCodes-based create, 8-char minimums, `hasRole` gating |
+| `frontend/src/pages/UnitWorkspacePage.jsx` | `canEdit` via `hasRole` (new + legacy codes) |
+| Navbar, DashboardSidebar | Admin menu items gated via `hasRole("SUPER_ADMIN","SYSTEM_ADMINISTRATOR","ADMIN")` |
+| i18n en/am | Role names for all seeded roles + session-expired strings |
+
+### Verification
+- `npm run build` succeeds (4m25s, dist/ produced)
+- Through the Vite proxy: demo-login → refresh rotation → 401 without token → API calls with refreshed token
+- RBAC: inspector gets 403 on `/users` and employee creation; HR officer lists employees; `?mine=true` inspections filter; refresh token dead after logout
+
+### Acceptance Status: ✅ COMPLETE — Ready for Phase 5 (Role & Permission Management UI)

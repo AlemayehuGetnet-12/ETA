@@ -7,11 +7,10 @@ import {
   Newspaper, Calendar, Briefcase,
   BookOpen, FileText, BarChart2, FolderOpen,
   Images, HelpCircle, Users, MapPin,
-  Network, Grid3x3, LogIn, LogOut,
+  Network, Grid3x3, LogIn, LogOut, UserCog,
   ChevronRight, ChevronLeft, ChevronDown,
   Search, Calendar as CalendarIcon,
 } from "lucide-react";
-import ETALogo from "@/components/brand/ETALogo";
 import { useAuth } from "@/contexts/AuthContext";
 import { orgApi } from "@/lib/api";
 import { getName, getDomainColor, cn } from "@/lib/utils";
@@ -67,6 +66,13 @@ const NAV_GROUPS = [
       { to: "/gallery",            icon: Images,   labelEn: "Gallery",           labelAm: "ምስሎች" },
       { to: "/faq",                icon: HelpCircle,labelEn: "FAQ",             labelAm: "ተደጋጋሚ ጥያቄዎች" },
       { to: "/contact",            icon: Users,    labelEn: "Contact Us",        labelAm: "ያናግሩን" },
+      { to: "/profile",            icon: UserCog,  labelEn: "My Profile",       labelAm: "መገለጫዬ" },
+    ],
+  },
+  {
+    groupEn: "Administration", groupAm: "አስተዳደር",
+    items: [
+      { to: "/admin/users",        icon: UserCog,  labelEn: "User Management",  labelAm: "የተጠቃሚዎች አስተዳደር", adminOnly: true },
     ],
   },
 ];
@@ -168,7 +174,8 @@ export default function DashboardSidebar({ open, onClose, collapsed, onToggleCol
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const am = lang === "am";
-  const { user, logout } = useAuth();
+  const { user, logout, hasRole } = useAuth();
+const isAdminUser = hasRole("SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN");
   const navigate = useNavigate();
   const location = useLocation();
   const [tree, setTree] = useState([]);
@@ -205,30 +212,22 @@ export default function DashboardSidebar({ open, onClose, collapsed, onToggleCol
           borderRight: "1px solid rgba(13,148,136,0.2)",
         }}
       >
-        {/* ── Logo + collapse btn ── */}
+        {/* ── Header: bilingual text + collapse btn ── */}
         <div className="h-12 flex items-center justify-between px-3 shrink-0 border-b"
           style={{ borderColor: "rgba(13,148,136,0.2)" }}>
-          {/* Brand name — visible when expanded */}
           {!collapsed && (
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <div className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
-                style={{ backgroundColor: "rgba(13,148,136,0.2)" }}>
-                <span className="text-[9px] font-black" style={{ color: "#0D9488" }}>ETA</span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[9px] font-ethiopic font-semibold leading-tight truncate" style={{ color: "#5EEAD4" }}>
-                  የኢትዮጵያ ቴክኖሎጂ ባለስልጣን
-                </p>
-                <p className="text-[8px] font-bold leading-tight truncate text-white/50">
-                  Ethiopian Technology Authority
-                </p>
-              </div>
+            <div className="flex flex-col leading-tight min-w-0 flex-1">
+              <span className="font-ethiopic text-[9px] font-semibold truncate" style={{ color:"#5EEAD4" }}>
+                የኢትዮጵያ ቴክኖሎጂ ባለስልጣን
+              </span>
+              <span className="text-[8px] font-bold truncate" style={{ color:"rgba(255,255,255,0.45)" }}>
+                Ethiopian Technology Authority
+              </span>
             </div>
           )}
-          {/* Collapse toggle */}
           <button
             onClick={onToggleCollapse}
-            className="hidden md:flex p-1.5 rounded-lg text-white/50 hover:bg-white/10 hover:text-white transition-colors shrink-0"
+            className="hidden md:flex p-1.5 rounded-lg text-white/50 hover:bg-white/10 hover:text-white transition-colors shrink-0 ml-1"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <ChevronRight className="h-4 w-4"/> : <ChevronLeft className="h-4 w-4"/>}
@@ -239,7 +238,10 @@ export default function DashboardSidebar({ open, onClose, collapsed, onToggleCol
         <div className="flex-1 overflow-y-auto scrollbar-thin py-2 min-h-0"
           style={{ scrollbarWidth:"thin", scrollbarColor:"rgba(255,255,255,0.1) transparent" }}>
 
-          {NAV_GROUPS.map((group, gi) => (
+          {NAV_GROUPS.map((group, gi) => {
+            // Skip admin group entirely for non-admins
+            if (group.groupEn === "Administration" && !isAdminUser) return null;
+            return (
             <div key={gi} className={cn("mb-1", gi > 0 && "mt-2")}>
               {/* Group header */}
               {group.groupEn && !collapsed && (
@@ -248,8 +250,11 @@ export default function DashboardSidebar({ open, onClose, collapsed, onToggleCol
                   {am ? group.groupAm : group.groupEn}
                 </p>
               )}
-              {/* Items */}
-              {group.items.map(({ to, icon: Icon, labelEn, labelAm, indent }) => {
+              {/* Items — adminOnly items hidden from non-admins */}
+              {(group.groupEn === "Administration" && !isAdminUser
+                ? []
+                : group.items
+              ).map(({ to, icon: Icon, labelEn, labelAm, indent }) => {
                 const active = to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
                 return (
                   <Link key={to} to={to}
@@ -278,7 +283,8 @@ export default function DashboardSidebar({ open, onClose, collapsed, onToggleCol
                 );
               })}
             </div>
-          ))}
+            );
+          })}
 
           {/* ── Org Unit Tree section ── */}
           {!collapsed && (

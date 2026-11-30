@@ -32,7 +32,7 @@ export default function UnitWorkspacePage() {
   const { slug } = useParams();
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { user } = useAuth();
+  const { hasRole } = useAuth();
   const navigate = useNavigate();
 
   const [unit, setUnit] = useState(null);
@@ -87,7 +87,7 @@ export default function UnitWorkspacePage() {
     { id: unit.id, slug: unit.slug, nameEn: unit.nameEn, nameAm: unit.nameAm, tier: unit.tier },
   ];
 
-  const canEdit = user && ["ADMIN","DIRECTOR_GENERAL","DEPUTY_DG","DIRECTORATE_HEAD","DEPARTMENT_HEAD"].includes(user.role);
+  const canEdit = hasRole("ADMIN", "SYSTEM_ADMINISTRATOR", "DIRECTOR_GENERAL", "DEPUTY_DIRECTOR_GENERAL", "DEPUTY_DG", "SECTION_HEAD", "DIRECTORATE_HEAD", "DEPARTMENT_HEAD");
 
   return (
     <div className="min-h-full bg-background">

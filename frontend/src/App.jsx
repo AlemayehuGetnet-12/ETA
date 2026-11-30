@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import AppLayout from "@/components/layout/AppLayout";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import RoleRoute from "@/components/auth/RoleRoute";
 
 // Pages
 import HomePage from "@/pages/HomePage";
@@ -12,6 +14,8 @@ import GalleryPage from "@/pages/GalleryPage";
 import OrgChartPage from "@/pages/OrgChartPage";
 import DirectoryPage from "@/pages/DirectoryPage";
 import UnitWorkspacePage from "@/pages/UnitWorkspacePage";
+import ProfilePage from "@/pages/ProfilePage";
+import UserManagementPage from "@/pages/admin/UserManagementPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -76,6 +80,18 @@ export default function App() {
             <Route path="/org-chart"                 element={<OrgChartPage />} />
             <Route path="/directory"                 element={<DirectoryPage />} />
             <Route path="/units/:slug"               element={<UnitWorkspacePage />} />
+
+            {/* Account — authenticated users only */}
+            <Route path="/profile" element={
+              <ProtectedRoute><ProfilePage /></ProtectedRoute>
+            } />
+
+            {/* Admin — super/system administrators only; others get 404 */}
+            <Route path="/admin/users" element={
+              <RoleRoute allow={["SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN"]}>
+                <UserManagementPage />
+              </RoleRoute>
+            } />
 
             {/* 404 catch-all */}
             <Route path="*" element={<NotFoundPage />} />

@@ -6,31 +6,105 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-// Attach JWT from localStorage on every request
+// ── Token storage keys ─────────────────────────────────────────
+export const TOKEN_KEY = "eta-token";
+export const REFRESH_TOKEN_KEY = "eta-refresh-token";
+export const USER_KEY = "eta-user";
+
+// ── Request: attach JWT ───────────────────────────────────────
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("eta-token");
+  const token = localStorage.getItem(TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Handle 401 globally
+// ── Decode a JWT payload (no verification — client only) ──────
+export function decodeJwt(token) {
+  try {
+    const payload = token.split(".")[1];
+    return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+  } catch {
+    return null;
+  }
+}
+
+export function tokenExpiresAt(token) {
+  const p = decodeJwt(token);
+  return p?.exp ? p.exp * 1000 : null;
+}
+
+// ── Silent refresh: single-flight, retry original request ─────
+let refreshPromise = null;
+
+export async function refreshSession() {
+  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+  if (!refreshToken) throw new Error("No refresh token");
+  const res = await axios.post(
+    `${api.defaults.baseURL}/auth/refresh-token`,
+    { refreshToken },
+    { headers: { "Content-Type": "application/json" } }
+  );
+  localStorage.setItem(TOKEN_KEY, res.data.token);
+  localStorage.setItem(REFRESH_TOKEN_KEY, res.data.refreshToken);
+  return res.data;
+}
+
 api.interceptors.response.use(
   (res) => res,
-  (err) => {
-    if (err.response?.status === 401) {
-      localStorage.removeItem("eta-token");
-      localStorage.removeItem("eta-user");
+  async (err) => {
+    const original = err.config;
+    const is401 = err.response?.status === 401;
+
+    // Only attempt refresh once per request, never for the auth endpoints themselves
+    if (is401 && !original?._retried && !original?.url?.includes("/auth/login")) {
+      original._retried = true;
+      try {
+        refreshPromise = refreshPromise || refreshSession();
+        await refreshPromise;
+        refreshPromise = null;
+        // Retry with the new token
+        const token = localStorage.getItem(TOKEN_KEY);
+        original.headers = { ...original.headers, Authorization: `Bearer ${token}` };
+        return api(original);
+      } catch {
+        refreshPromise = null;
+        clearAuthState();
+        window.dispatchEvent(new Event("eta-unauthorized"));
+        return Promise.reject(err);
+      }
+    }
+
+    if (is401) {
+      clearAuthState();
       window.dispatchEvent(new Event("eta-unauthorized"));
     }
     return Promise.reject(err);
   }
 );
 
+export function clearAuthState() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
 // ── Auth ──────────────────────────────────────────────────────
 export const authApi = {
   login: (email, password) => api.post("/auth/login", { email, password }),
   demoLogin: (role) => api.post("/auth/demo-login", { role }),
   me: () => api.get("/auth/me"),
+  logout: (all = false) =>
+    api.post("/auth/logout", all ? { all: true } : {
+      refreshToken: localStorage.getItem(REFRESH_TOKEN_KEY),
+    }),
+  changePassword: (currentPassword, newPassword) =>
+    api.post("/auth/change-password", { currentPassword, newPassword }),
+  updateProfile: (data) => api.patch("/auth/update-profile", data),
+  uploadAvatar: (file) => {
+    const fd = new FormData();
+    fd.append("avatar", file);
+    return api.post("/auth/avatar", fd, { headers: { "Content-Type": "multipart/form-data" } });
+  },
 };
 
 // ── Org Units ────────────────────────────────────────────────
@@ -65,7 +139,88 @@ export const reportsApi = {
 export const usersApi = {
   list: (params) => api.get("/users", { params }),
   get: (id) => api.get(`/users/${id}`),
+  create: (data) => api.post("/users", data),
   update: (id, data) => api.patch(`/users/${id}`, data),
+  delete: (id) => api.delete(`/users/${id}`),
+  resetPassword: (id, newPassword) =>
+    api.post(`/users/${id}/reset-password`, { newPassword }),
+};
+
+// ── Roles & Permissions ───────────────────────────────────────
+export const rolesApi = {
+  list: (params) => api.get("/roles", { params }),
+  get: (id) => api.get(`/roles/${id}`),
+  permissions: (id) => api.get(`/roles/${id}/permissions`),
+  create: (data) => api.post("/roles", data),
+  update: (id, data) => api.patch(`/roles/${id}`, data),
+  delete: (id) => api.delete(`/roles/${id}`),
+};
+
+export const permissionsApi = {
+  list: (params) => api.get("/permissions", { params }),
+  matrix: () => api.get("/permissions/matrix"),
+};
+
+// ── Departments / Employees ────────────────────────────────────
+export const departmentsApi = {
+  list: (params) => api.get("/departments", { params }),
+  get: (id) => api.get(`/departments/${id}`),
+  create: (data) => api.post("/departments", data),
+  update: (id, data) => api.patch(`/departments/${id}`, data),
+  delete: (id) => api.delete(`/departments/${id}`),
+};
+
+export const employeesApi = {
+  list: (params) => api.get("/employees", { params }),
+  get: (id) => api.get(`/employees/${id}`),
+  create: (data) => api.post("/employees", data),
+  update: (id, data) => api.patch(`/employees/${id}`, data),
+  delete: (id) => api.delete(`/employees/${id}`),
+};
+
+// ── Notifications ──────────────────────────────────────────────
+export const notificationsApi = {
+  list: (params) => api.get("/notifications", { params }),
+  readAll: () => api.post("/notifications/read-all"),
+  markRead: (id) => api.post(`/notifications/${id}/read`),
+  remove: (id) => api.delete(`/notifications/${id}`),
+};
+
+// ── Content (news / events / vacancies / publications / faq) ──
+export const contentApi = {
+  news: {
+    list: (params) => api.get("/news", { params }),
+    get: (slug) => api.get(`/news/${slug}`),
+    create: (data) => api.post("/news", data),
+    update: (id, data) => api.patch(`/news/${id}`, data),
+    delete: (id) => api.delete(`/news/${id}`),
+  },
+  events: {
+    list: (params) => api.get("/events", { params }),
+    get: (slug) => api.get(`/events/${slug}`),
+    create: (data) => api.post("/events", data),
+    update: (id, data) => api.patch(`/events/${id}`, data),
+    delete: (id) => api.delete(`/events/${id}`),
+  },
+  vacancies: {
+    list: (params) => api.get("/vacancies", { params }),
+    get: (slug) => api.get(`/vacancies/${slug}`),
+    create: (data) => api.post("/vacancies", data),
+    update: (id, data) => api.patch(`/vacancies/${id}`, data),
+    delete: (id) => api.delete(`/vacancies/${id}`),
+  },
+  publications: {
+    list: (params) => api.get("/publications", { params }),
+    create: (data) => api.post("/publications", data),
+    update: (id, data) => api.patch(`/publications/${id}`, data),
+    delete: (id) => api.delete(`/publications/${id}`),
+  },
+  faq: {
+    list: (params) => api.get("/faq", { params }),
+    create: (data) => api.post("/faq", data),
+    update: (id, data) => api.patch(`/faq/${id}`, data),
+    delete: (id) => api.delete(`/faq/${id}`),
+  },
 };
 
 // ── Settings ──────────────────────────────────────────────────

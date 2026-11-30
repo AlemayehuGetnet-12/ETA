@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { LogIn, Loader2, ChevronRight } from "lucide-react";
@@ -8,31 +8,39 @@ import { useAuth } from "@/contexts/AuthContext";
 import bgImg from "@/assets/bg.jpg";
 
 const DEMO_ROLES = [
-  { role: "ADMIN",             color: "#15803D", email: "admin@eta.gov.et" },
-  { role: "DIRECTOR_GENERAL",  color: "#CA8A04", email: "dg@eta.gov.et" },
-  { role: "DEPUTY_DG",         color: "#059669", email: "ddg.tech@eta.gov.et" },
-  { role: "DIRECTORATE_HEAD",  color: "#D4A017", email: "audit@eta.gov.et" },
-  { role: "DEPARTMENT_HEAD",   color: "#DC2626", email: "industrial@eta.gov.et" },
-  { role: "UNIT_LEAD",         color: "#65A30D", email: "legal@eta.gov.et" },
-  { role: "REGIONAL_OFFICER",  color: "#166534", email: "regional@eta.gov.et" },
+  { role: "SUPER_ADMIN",              color: "#DC2626", email: "superadmin@eta.gov.et" },
+  { role: "SYSTEM_ADMINISTRATOR",     color: "#0F2A4A", email: "admin@eta.gov.et" },
+  { role: "DIRECTOR_GENERAL",         color: "#CA8A04", email: "dg@eta.gov.et" },
+  { role: "DEPUTY_DIRECTOR_GENERAL", color: "#059669", email: "ddg@eta.gov.et" },
+  { role: "DEPARTMENT_HEAD",          color: "#D4A017", email: "dept.head@eta.gov.et" },
+  { role: "INSPECTOR",                color: "#166534", email: "inspector@eta.gov.et" },
+  { role: "HR_OFFICER",              color: "#65A30D", email: "hr@eta.gov.et" },
 ];
 
 export default function LoginPage() {
   const { t } = useTranslation();
   const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(null);
   const [error, setError] = useState("");
+  const expired = new URLSearchParams(location.search).get("expired") === "1";
+
+  const target = location.state?.from || "/";
+  const { isAuthenticated, loading: authLoading } = useAuth();
+
+  if (authLoading) return null;
+  if (isAuthenticated) return <Navigate to={target} replace />;
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError(""); setLoading(true);
     try {
       await login(email, password);
-      navigate("/");
+      navigate(target);
     } catch (err) {
       setError(err.response?.data?.error || "Login failed");
     } finally { setLoading(false); }
@@ -42,7 +50,7 @@ export default function LoginPage() {
     setError(""); setDemoLoading(role);
     try {
       await demoLogin(role);
-      navigate("/");
+      navigate(target);
     } catch (err) {
       setError(err.response?.data?.error || "Demo login failed");
     } finally { setDemoLoading(null); }
@@ -78,6 +86,11 @@ export default function LoginPage() {
           <div className="p-6 space-y-6">
             {/* Login form */}
             <form onSubmit={handleLogin} className="space-y-4">
+              {expired && (
+                <p className="text-sm text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">
+                  {t("auth.sessionExpired")}
+                </p>
+              )}
               <div>
                 <label className="block text-sm font-medium mb-1.5">{t("auth.email")}</label>
                 <input
