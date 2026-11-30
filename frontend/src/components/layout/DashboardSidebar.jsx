@@ -7,7 +7,7 @@ import {
   Newspaper, Calendar, Briefcase,
   BookOpen, FileText, BarChart2, FolderOpen,
   Images, HelpCircle, Users, MapPin,
-  Network, Grid3x3, LogIn, LogOut, UserCog,
+  Network, Grid3x3, LogIn, LogOut, UserCog, Shield,
   ChevronRight, ChevronLeft, ChevronDown,
   Search, Calendar as CalendarIcon,
 } from "lucide-react";
@@ -73,6 +73,7 @@ const NAV_GROUPS = [
     groupEn: "Administration", groupAm: "አስተዳደር",
     items: [
       { to: "/admin/users",        icon: UserCog,  labelEn: "User Management",  labelAm: "የተጠቃሚዎች አስተዳደር", adminOnly: true },
+      { to: "/admin/roles",        icon: Shield,   labelEn: "Roles & Permissions", labelAm: "ሚናዎች እና ፈቃዶች", adminOnly: true },
     ],
   },
 ];
