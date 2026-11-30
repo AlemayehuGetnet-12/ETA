@@ -1,7 +1,7 @@
 // ============================================================
-// ETA Platform — Prisma Schema
-// SQLite (file-based, no external DB required)
-// Recursive OrgUnit adjacency tree
+// ETA-EMS — Prisma Schema — Phase 2 / Phase 3
+// SQLite (development) — PostgreSQL in Phase 13 (production)
+// Full normalized schema per Master Implementation Roadmap
 // ============================================================
 
 generator client {
@@ -10,49 +10,797 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
-// ─── OrgUnit (Recursive Adjacency Tree) ──────────────────────
+// ─────────────────────────────────────────────────────────────
+// SECTION A — ORGANIZATIONAL STRUCTURE
+// Departments → Sections → Units → Teams
+// Independent from system roles and positions
+// ─────────────────────────────────────────────────────────────
 
-model OrgUnit {
-  id          String    @id @default(cuid())
-  slug        String    @unique
+model Department {
+  id          String  @id @default(cuid())
+  code        String  @unique // e.g. "ELECT", "HR"
   nameEn      String
   nameAm      String
-  mandateEn   String?
-  mandateAm   String?
-  // tier: GOVERNANCE | EXECUTIVE | EXEC_STAFF | DDG_DIVISION | DEPARTMENT | WORK_PROCESS | CROSS_CUTTING | REGIONAL
-  tier        String
-  // domain: GOVERNANCE | EXECUTIVE_SUPPORT | TECHNICAL_REGULATION | INSPECTION_COMPLIANCE | ADMIN_SUPPORT | CROSS_CUTTING | REGIONAL
-  domain      String
-  sortOrder    Int       @default(0)
+  type        String // TECHNICAL | SUPPORT
+  description String?
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
 
-  // Self-referential parent/children
-  parentId    String?
-  parent      OrgUnit?  @relation("OrgTree", fields: [parentId], references: [id])
-  children    OrgUnit[] @relation("OrgTree")
+  sections    Section[]
+  employees   Employee[]
+  positions   OrganizationalPosition[]
+  workflows   ApprovalWorkflow[]
+  vacancies   Vacancy[]
+  inspections Inspection[]
 
-  // Head of unit (one-to-one: unique)
-  headId      String?   @unique
-  head        User?     @relation("UnitHead", fields: [headId], references: [id])
+  headId String?   @unique
+  head   Employee? @relation("DepartmentHead", fields: [headId], references: [id])
 
-  // Staff assigned to this unit
-  staff       User[]    @relation("UnitStaff")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  // Tasks under this unit
-  tasks       Task[]
+  @@index([type])
+  @@index([isActive])
+}
 
-  // Reports filed by/for this unit
-  reports     Report[]
+model Section {
+  id          String  @id @default(cuid())
+  code        String
+  nameEn      String
+  nameAm      String
+  description String?
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
 
-  // KPI snapshot (denormalized for speed)
-  kpiCompletion   Float   @default(0)
-  kpiCompliance   Float   @default(0)
-  kpiInspections  Int     @default(0)
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  units     Unit[]
+  employees Employee[]
+  positions OrganizationalPosition[]
+
+  headId String?   @unique
+  head   Employee? @relation("SectionHead", fields: [headId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([code, departmentId])
+  @@index([departmentId])
+}
+
+model Unit {
+  id          String  @id @default(cuid())
+  code        String
+  nameEn      String
+  nameAm      String
+  description String?
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  sectionId String
+  section   Section @relation(fields: [sectionId], references: [id])
+
+  teams     Team[]
+  employees Employee[]
+  positions OrganizationalPosition[]
+  tasks     Task[]
+  reports   Report[]
+
+  coordinatorId String?   @unique
+  coordinator   Employee? @relation("UnitCoordinator", fields: [coordinatorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([code, sectionId])
+  @@index([sectionId])
+}
+
+model Team {
+  id          String  @id @default(cuid())
+  code        String
+  nameEn      String
+  nameAm      String
+  description String?
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  unitId String
+  unit   Unit   @relation(fields: [unitId], references: [id])
+
+  employees Employee[]
+  positions OrganizationalPosition[]
+
+  leaderId String?   @unique
+  leader   Employee? @relation("TeamLeader", fields: [leaderId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([code, unitId])
+  @@index([unitId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION B — ORGANIZATIONAL POSITIONS (hierarchy)
+// Independent from system roles
+// Director General → DDG → Dept Head → … → Employee
+// ─────────────────────────────────────────────────────────────
+
+model OrganizationalPosition {
+  id      String @id @default(cuid())
+  titleEn String
+  titleAm String
+  level   Int // 1=DG, 2=DDG, 3=DeptHead ... 8=Employee
+  code    String @unique
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id])
+
+  unitId String?
+  unit   Unit?   @relation(fields: [unitId], references: [id])
+
+  teamId String?
+  team   Team?   @relation(fields: [teamId], references: [id])
+
+  assignments EmployeePositionAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([level])
+  @@index([departmentId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION C — TECHNICAL SPECIALIZATIONS
+// Independent from roles and positions
+// ─────────────────────────────────────────────────────────────
+
+model TechnicalSpecialization {
+  id          String  @id @default(cuid())
+  code        String  @unique
+  nameEn      String
+  nameAm      String
+  domain      String // e.g. RADIATION, ELECTRICAL, CHEMICAL
+  description String?
+  isActive    Boolean @default(true)
+
+  employeeSpecializations EmployeeSpecialization[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([domain])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION D — SYSTEM ROLES AND PERMISSIONS
+// 35 predefined + unlimited custom
+// Independent from org positions and specializations
+// ─────────────────────────────────────────────────────────────
+
+model Role {
+  id          String  @id @default(cuid())
+  code        String  @unique // e.g. SUPER_ADMIN, INSPECTOR, HR_OFFICER
+  nameEn      String
+  nameAm      String
+  category    String // SYSTEM_ADMIN | EXECUTIVE | DEPT_MGMT | TECHNICAL | SUPPORT | GENERAL | CUSTOM
+  isSystem    Boolean @default(false) // predefined = true, custom = false
+  isActive    Boolean @default(true)
+  description String?
+
+  rolePermissions RolePermission[]
+  userRoles       UserRoleAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([isSystem])
+}
+
+model Permission {
+  id          String  @id @default(cuid())
+  code        String  @unique // e.g. USERS:CREATE, REPORTS:APPROVE
+  action      String // CREATE|READ|UPDATE|DELETE|APPROVE|REJECT|ASSIGN|REVIEW|EXPORT|DOWNLOAD|UPLOAD|MANAGE_USERS|MANAGE_ROLES|MANAGE_SETTINGS
+  resource    String // e.g. USERS, REPORTS, TASKS, DEPARTMENTS
+  scope       String  @default("GLOBAL") // GLOBAL | DEPARTMENT | SECTION | UNIT | TEAM | RECORD
+  description String?
+
+  rolePermissions RolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([action, resource, scope])
+  @@index([resource])
+  @@index([action])
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION E — USERS AND EMPLOYEES
+// User = system login account
+// Employee = institutional person (may or may not have a User account)
+// Every employee has: position + system roles + specializations
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  username           String?   @unique
+  password           String // bcrypt hash
+  nameEn             String
+  nameAm             String
+  avatarUrl          String?
+  status             String    @default("ACTIVE") // ACTIVE | SUSPENDED | DEACTIVATED | LOCKED
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
+  mustChangePassword Boolean   @default(false)
+
+  employee Employee?
+
+  sessions          Session[]
+  roleAssignments   UserRoleAssignment[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+  createdTasks      Task[]               @relation("TaskCreator")
+  assignedTasks     Task[]               @relation("TaskAssignee")
+  reports           Report[]
+  createdWorkflows  ApprovalWorkflow[]   @relation("WorkflowCreator")
+  workflowApprovals WorkflowApproval[]
+  newsArticles      NewsArticle[]        @relation("NewsAuthor")
+  inspections       Inspection[]         @relation("InspectionInspector")
+
+  // Legacy OrgUnit link (preserved from Phase 1)
+  unitId        String?
+  legacyUnit    OrgUnit? @relation("UnitStaff", fields: [unitId], references: [id])
+  legacyLedUnit OrgUnit? @relation("UnitHead")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([email])
+}
+
+model Employee {
+  id         String @id @default(cuid())
+  employeeId String @unique // e.g. ETA-2024-001
+  userId     String @unique
+  user       User   @relation(fields: [userId], references: [id])
+
+  titleEn        String?
+  titleAm        String?
+  phoneNumber    String?
+  nationalId     String?   @unique
+  dateOfBirth    DateTime?
+  hireDate       DateTime?
+  employmentType String    @default("PERMANENT") // PERMANENT | CONTRACT | TEMPORARY
+  status         String    @default("ACTIVE") // ACTIVE | ON_LEAVE | TRANSFERRED | RETIRED | TERMINATED
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id])
+
+  unitId String?
+  unit   Unit?   @relation(fields: [unitId], references: [id])
+
+  teamId String?
+  team   Team?   @relation(fields: [teamId], references: [id])
+
+  supervisorId String?
+  supervisor   Employee?  @relation("Supervision", fields: [supervisorId], references: [id])
+  subordinates Employee[] @relation("Supervision")
+
+  positionAssignments EmployeePositionAssignment[]
+  specializations     EmployeeSpecialization[]
+  competencies        EmployeeCompetency[]
+
+  // Department/Section/Team head reverse relations
+  headOfDepartment  Department? @relation("DepartmentHead")
+  headOfSection     Section?    @relation("SectionHead")
+  coordinatorOfUnit Unit?       @relation("UnitCoordinator")
+  leaderOfTeam      Team?       @relation("TeamLeader")
+
+  transferHistory     EmployeeTransfer[]
+  delegations         Delegation[]       @relation("Delegator")
+  receivedDelegations Delegation[]       @relation("Delegate")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([departmentId])
+  @@index([status])
+  @@index([supervisorId])
+}
+
+model EmployeePositionAssignment {
+  id         String    @id @default(cuid())
+  employeeId String
+  positionId String
+  startDate  DateTime
+  endDate    DateTime?
+  isActive   Boolean   @default(true)
+  note       String?
+
+  employee Employee               @relation(fields: [employeeId], references: [id])
+  position OrganizationalPosition @relation(fields: [positionId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([employeeId])
+  @@index([positionId])
+  @@index([isActive])
+}
+
+model EmployeeTransfer {
+  id               String   @id @default(cuid())
+  employeeId       String
+  fromDepartmentId String?
+  toDepartmentId   String?
+  fromSectionId    String?
+  toSectionId      String?
+  transferDate     DateTime
+  reason           String?
+  approvedById     String?
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([employeeId])
+}
+
+model Delegation {
+  id          String    @id @default(cuid())
+  delegatorId String
+  delegateId  String
+  roleCode    String // which role is delegated
+  startDate   DateTime
+  endDate     DateTime?
+  isActive    Boolean   @default(true)
+  reason      String?
+
+  delegator Employee @relation("Delegator", fields: [delegatorId], references: [id])
+  delegate  Employee @relation("Delegate", fields: [delegateId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([delegatorId])
+  @@index([delegateId])
+  @@index([isActive])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION F — USER ROLE ASSIGNMENTS
+// Many-to-many: users ↔ roles
+// Supports temporary and delegated roles
+// ─────────────────────────────────────────────────────────────
+
+model UserRoleAssignment {
+  id           String    @id @default(cuid())
+  userId       String
+  roleId       String
+  assignedById String?
+  startDate    DateTime  @default(now())
+  endDate      DateTime? // null = permanent
+  isActive     Boolean   @default(true)
+  isTemporary  Boolean   @default(false)
+  reason       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
+  @@index([isActive])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION G — TECHNICAL SPECIALIZATIONS PER EMPLOYEE
+// ─────────────────────────────────────────────────────────────
+
+model EmployeeSpecialization {
+  id                  String    @id @default(cuid())
+  employeeId          String
+  specializationId    String
+  certificationNumber String?
+  certifiedDate       DateTime?
+  expiryDate          DateTime?
+  issuingBody         String?
+  level               String    @default("BASIC") // BASIC | INTERMEDIATE | ADVANCED | EXPERT
+  isActive            Boolean   @default(true)
+
+  employee       Employee                @relation(fields: [employeeId], references: [id])
+  specialization TechnicalSpecialization @relation(fields: [specializationId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([employeeId, specializationId])
+  @@index([employeeId])
+  @@index([expiryDate])
+}
+
+model EmployeeCompetency {
+  id             String    @id @default(cuid())
+  employeeId     String
+  competencyName String
+  domain         String
+  level          String    @default("BASIC")
+  assessedDate   DateTime?
+  assessedById   String?
+  notes          String?
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([employeeId])
+  @@index([domain])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION H — SESSIONS
+// ─────────────────────────────────────────────────────────────
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  refreshToken String   @unique
+  ipAddress    String?
+  userAgent    String?
+  isRevoked    Boolean  @default(false)
+  expiresAt    DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([refreshToken])
+  @@index([isRevoked])
+  @@index([expiresAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION I — AUDIT LOG
+// ─────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String  @id @default(cuid())
+  userId     String?
+  action     String // CREATE | UPDATE | DELETE | LOGIN | LOGOUT | APPROVE | REJECT
+  resource   String // e.g. USER, DEPARTMENT, TASK
+  resourceId String?
+  before     String?
+  after      String?
+  ipAddress  String?
+  userAgent  String?
+  meta       String?
+
+  user User? @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([resource])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION J — NOTIFICATIONS
+// ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id      String  @id @default(cuid())
+  userId  String
+  type    String // TASK | APPROVAL | SYSTEM | ALERT
+  titleEn String
+  titleAm String?
+  bodyEn  String?
+  bodyAm  String?
+  isRead  Boolean @default(false)
+  linkUrl String?
+  meta    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION K — APPROVAL WORKFLOWS
+// Configurable multi-step approval engine
+// ─────────────────────────────────────────────────────────────
+
+model ApprovalWorkflow {
+  id           String  @id @default(cuid())
+  code         String  @unique
+  nameEn       String
+  nameAm       String
+  type         String // INSPECTION | REPORT | DOCUMENT | LEAVE | HR | PROCUREMENT | FINANCIAL | PROJECT | CORRECTIVE | COMPLIANCE
+  departmentId String?
+  stepsConfig  String // JSON-encoded array of step definitions
+  isActive     Boolean @default(true)
+
+  department  Department? @relation(fields: [departmentId], references: [id])
+  createdById String?
+  createdBy   User?       @relation("WorkflowCreator", fields: [createdById], references: [id])
+
+  instances WorkflowInstance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([isActive])
+}
+
+model WorkflowInstance {
+  id         String           @id @default(cuid())
+  workflowId String
+  workflow   ApprovalWorkflow @relation(fields: [workflowId], references: [id])
+
+  status        String  @default("PENDING") // PENDING | IN_PROGRESS | APPROVED | REJECTED | CANCELLED | ESCALATED
+  currentStep   Int     @default(1)
+  initiatedById String?
+  subjectType   String // TASK | REPORT | DOCUMENT | LEAVE | etc.
+  subjectId     String?
+  titleEn       String
+  titleAm       String?
+  data          String? // JSON-encoded payload
+
+  approvals WorkflowApproval[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workflowId])
+  @@index([status])
+  @@index([initiatedById])
+}
+
+model WorkflowApproval {
+  id         String           @id @default(cuid())
+  instanceId String
+  instance   WorkflowInstance @relation(fields: [instanceId], references: [id])
+
+  stepNumber Int
+  approverId String
+  approver   User   @relation(fields: [approverId], references: [id])
+
+  action    String? // APPROVED | REJECTED | DELEGATED | RETURNED
+  comment   String?
+  decidedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([instanceId])
+  @@index([approverId])
+  @@index([action])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION L — COMPANIES (External)
+// External company data isolation enforced
+// ─────────────────────────────────────────────────────────────
+
+model Company {
+  id             String  @id @default(cuid())
+  code           String  @unique
+  nameEn         String
+  nameAm         String?
+  registrationNo String? @unique
+  sector         String?
+  contactEmail   String?
+  contactPhone   String?
+  address        String?
+  isActive       Boolean @default(true)
+
+  users           CompanyUser[]
+  serviceRequests ServiceRequest[]
+  inspections     Inspection[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model CompanyUser {
+  id        String @id @default(cuid())
+  companyId String
+  userId    String @unique
+  role      String @default("COMPANY_USER")
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+model ServiceRequest {
+  id           String  @id @default(cuid())
+  companyId    String
+  type         String // INSPECTION | CERTIFICATION | CONSULTATION | COMPLAINT
+  titleEn      String
+  titleAm      String?
+  description  String?
+  status       String  @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | IN_PROGRESS | COMPLETED | REJECTED
+  assignedToId String?
+  referenceNo  String  @unique @default(cuid())
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  documents ServiceDocument[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId])
+  @@index([status])
+  @@index([type])
+}
+
+model ServiceDocument {
+  id               String  @id @default(cuid())
+  serviceRequestId String
+  fileUrl          String
+  fileName         String
+  fileSize         Int?
+  mimeType         String?
+  uploadedById     String?
+
+  serviceRequest ServiceRequest @relation(fields: [serviceRequestId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([serviceRequestId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION M — TASKS (preserved from Phase 1, extended)
+// ─────────────────────────────────────────────────────────────
+
+model Task {
+  id            String    @id @default(cuid())
+  titleEn       String
+  titleAm       String
+  descriptionEn String?
+  descriptionAm String?
+  status        String    @default("PENDING") // PENDING | IN_PROGRESS | REVIEW | APPROVED | CANCELLED
+  priority      String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  dueDate       DateTime?
+
+  // Can be linked to Department/Unit or legacy OrgUnit
+  departmentId String?
+  unitId       String?
+  unit         Unit?   @relation(fields: [unitId], references: [id])
+
+  // Legacy OrgUnit link (preserved)
+  legacyUnitId String?
+  legacyUnit   OrgUnit? @relation(fields: [legacyUnitId], references: [id])
+
+  assigneeId String?
+  assignee   User?   @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creatorId  String?
+  creator    User?   @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([assigneeId])
+  @@index([departmentId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION N — REPORTS (preserved from Phase 1, extended)
+// ─────────────────────────────────────────────────────────────
+
+model Report {
+  id      String  @id @default(cuid())
+  titleEn String
+  titleAm String
+  bodyEn  String?
+  bodyAm  String?
+  type    String  @default("FIELD") // FIELD | COMPLIANCE | INSPECTION | ANNUAL
+  fileUrl String?
+  status  String  @default("DRAFT") // DRAFT | SUBMITTED | UNDER_REVIEW | APPROVED | REJECTED
+
+  departmentId String?
+  unitId       String?
+  unit         Unit?   @relation(fields: [unitId], references: [id])
+
+  // Legacy OrgUnit link (preserved)
+  legacyUnitId String?
+  legacyUnit   OrgUnit? @relation(fields: [legacyUnitId], references: [id])
+
+  authorId String?
+  author   User?   @relation(fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([departmentId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION O — LEGACY OrgUnit (preserved from Phase 1)
+// Retained to avoid breaking existing routes and data
+// Will be deprecated progressively through Phase 3–4
+// ─────────────────────────────────────────────────────────────
+
+model OrgUnit {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  nameEn    String
+  nameAm    String
+  mandateEn String?
+  mandateAm String?
+  tier      String
+  domain    String
+  sortOrder Int     @default(0)
+
+  parentId String?
+  parent   OrgUnit?  @relation("OrgTree", fields: [parentId], references: [id])
+  children OrgUnit[] @relation("OrgTree")
+
+  headId String? @unique
+  head   User?   @relation("UnitHead", fields: [headId], references: [id])
+  staff  User[]  @relation("UnitStaff")
+
+  tasks   Task[]
+  reports Report[]
+
+  kpiCompletion  Float @default(0)
+  kpiCompliance  Float @default(0)
+  kpiInspections Int   @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([parentId])
   @@index([slug])
@@ -60,94 +808,165 @@ model OrgUnit {
   @@index([domain])
 }
 
-// ─── User ────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// SECTION P — SITE SETTINGS (preserved from Phase 1)
+// ─────────────────────────────────────────────────────────────
 
-model User {
-  id          String   @id @default(cuid())
-  email       String   @unique
-  password    String
-  nameEn      String
-  nameAm      String
-  // role: ADMIN | DIRECTOR_GENERAL | DEPUTY_DG | DIRECTORATE_HEAD | DEPARTMENT_HEAD | UNIT_LEAD | REGIONAL_OFFICER
-  role        String   @default("UNIT_LEAD")
-  avatarUrl   String?
+// ─────────────────────────────────────────────────────────────
+// SECTION Q — CONTENT MANAGEMENT (Phase 3)
+// Dynamic news / events / vacancies / publications / FAQ
+// Replaces frontend static data
+// ─────────────────────────────────────────────────────────────
 
-  // Unit this user leads
-  ledUnit     OrgUnit? @relation("UnitHead")
+model NewsArticle {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  titleEn     String
+  titleAm     String?
+  excerptEn   String?
+  excerptAm   String?
+  bodyEn      String?
+  bodyAm      String?
+  coverUrl    String?
+  category    String  @default("NEWS") // NEWS | ANNOUNCEMENT | ACHIEVEMENT
+  isPublished Boolean @default(true)
+  isFeatured  Boolean @default(false)
 
-  // Unit this user belongs to
-  unitId      String?
-  unit        OrgUnit? @relation("UnitStaff", fields: [unitId], references: [id])
+  authorId String?
+  author   User?   @relation("NewsAuthor", fields: [authorId], references: [id])
 
-  assignedTasks  Task[]   @relation("TaskAssignee")
-  createdTasks   Task[]   @relation("TaskCreator")
-  reports        Report[]
-
+  publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@index([role])
-  @@index([unitId])
+  @@index([isPublished])
+  @@index([category])
+  @@index([publishedAt])
 }
 
-// ─── Task (Kanban) ────────────────────────────────────────────
-
-model Task {
-  id          String     @id @default(cuid())
-  titleEn     String
-  titleAm     String
+model Event {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  titleEn       String
+  titleAm       String?
   descriptionEn String?
   descriptionAm String?
-  // status: PENDING | IN_PROGRESS | REVIEW | APPROVED
-  status      String     @default("PENDING")
-  priority    String     @default("MEDIUM")
-  dueDate     DateTime?
+  location      String?
+  coverUrl      String?
+  category      String    @default("EVENT") // EVENT | WORKSHOP | CONFERENCE | TRAINING
+  isPublished   Boolean   @default(true)
+  startAt       DateTime
+  endAt         DateTime?
 
-  unitId      String
-  unit        OrgUnit    @relation(fields: [unitId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  assigneeId  String?
-  assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
-
-  creatorId   String?
-  creator     User?      @relation("TaskCreator", fields: [creatorId], references: [id])
-
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-
-  @@index([unitId])
-  @@index([status])
+  @@index([isPublished])
+  @@index([startAt])
 }
 
-// ─── Report ───────────────────────────────────────────────────
+model Vacancy {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  titleEn       String
+  titleAm       String?
+  descriptionEn String?
+  requirements  String?
+  positionType  String    @default("PERMANENT") // PERMANENT | CONTRACT | TEMPORARY
+  positions     Int       @default(1)
+  deadline      DateTime?
+  isPublished   Boolean   @default(true)
 
-model Report {
-  id          String     @id @default(cuid())
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isPublished])
+  @@index([deadline])
+}
+
+model Publication {
+  id          String  @id @default(cuid())
+  slug        String  @unique
   titleEn     String
-  titleAm     String
-  bodyEn      String?
-  bodyAm      String?
-  // type: FIELD | COMPLIANCE | INSPECTION | ANNUAL
-  type        String     @default("FIELD")
-  fileUrl     String?
+  titleAm     String?
+  description String?
+  category    String  @default("REGULATION") // REGULATION | GUIDELINE | REPORT | STANDARD | DIRECTIVE
+  fileUrl     String
+  fileSize    Int?
+  coverUrl    String?
+  isPublished Boolean @default(true)
 
-  unitId      String
-  unit        OrgUnit    @relation(fields: [unitId], references: [id])
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  authorId    String?
-  author      User?      @relation(fields: [authorId], references: [id])
-
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-
-  @@index([unitId])
-  @@index([type])
+  @@index([isPublished])
+  @@index([category])
 }
 
-// ─── SiteSettings ────────────────────────────────────────────
+model Faq {
+  id         String  @id @default(cuid())
+  questionEn String
+  questionAm String?
+  answerEn   String
+  answerAm   String?
+  category   String  @default("GENERAL") // GENERAL | SERVICES | CAREERS | TECHNICAL
+  sortOrder  Int     @default(0)
+  isActive   Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([category])
+}
+
+// ─────────────────────────────────────────────────────────────
+// SECTION R — TECHNICAL INSPECTIONS (Phase 3)
+// ─────────────────────────────────────────────────────────────
+
+model Inspection {
+  id              String   @id @default(cuid())
+  code            String   @unique // e.g. INS-2026-0001
+  type            String // RADIATION | ELECTRICAL | CHEMICAL | MATERIAL | PLANT | GENERAL
+  targetType      String   @default("COMPANY") // COMPANY | FACILITY | EQUIPMENT | SITE
+  targetName      String
+  targetCompanyId String?
+  targetCompany   Company? @relation(fields: [targetCompanyId], references: [id])
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  inspectorId String?
+  inspector   User?   @relation("InspectionInspector", fields: [inspectorId], references: [id])
+
+  status           String  @default("SCHEDULED") // SCHEDULED | IN_PROGRESS | COMPLETED | APPROVED | REJECTED | CANCELLED
+  severity         String  @default("NONE") // NONE | MINOR | MAJOR | CRITICAL
+  followUpRequired Boolean @default(false)
+
+  scheduledDate    DateTime?
+  completedDate    DateTime?
+  findingsEn       String?
+  findingsAm       String?
+  recommendationEn String?
+  notes            String?
+
+  workflowInstanceId String? // optional link to approval workflow
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([type])
+  @@index([inspectorId])
+  @@index([targetCompanyId])
+}
 
 model SiteSettings {
-  id          String   @id @default("singleton")
-  logoUrl     String?
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default("singleton")
+  logoUrl   String?
+  updatedAt DateTime @updatedAt
 }
