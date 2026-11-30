@@ -178,6 +178,16 @@ export const employeesApi = {
   delete: (id) => api.delete(`/employees/${id}`),
 };
 
+// ── Competencies & Specializations ──────────────────────────────
+export const competenciesApi = {
+  list: (employeeId) => api.get(`/competencies/${employeeId}`),
+  create: (data) => api.post("/competencies", data),
+  update: (id, data) => api.patch(`/competencies/id/${id}`, data),
+  remove: (id) => api.delete(`/competencies/id/${id}`),
+  specializations: () => api.get("/competencies/specializations/all"),
+  assignSpecialization: (data) => api.post("/competencies/specializations", data),
+};
+
 // ── Notifications ──────────────────────────────────────────────
 export const notificationsApi = {
   list: (params) => api.get("/notifications", { params }),

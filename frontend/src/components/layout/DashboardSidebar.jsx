@@ -74,6 +74,7 @@ const NAV_GROUPS = [
     items: [
       { to: "/admin/users",        icon: UserCog,  labelEn: "User Management",  labelAm: "የተጠቃሚዎች አስተዳደር", adminOnly: true },
       { to: "/admin/roles",        icon: Shield,   labelEn: "Roles & Permissions", labelAm: "ሚናዎች እና ፈቃዶች", adminOnly: true },
+      { to: "/admin/employees",    icon: Users,   labelEn: "Employees",        labelAm: "ሠራተኞች", adminOnly: true },
     ],
   },
 ];

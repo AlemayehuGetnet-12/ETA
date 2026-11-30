@@ -17,6 +17,7 @@ import UnitWorkspacePage from "@/pages/UnitWorkspacePage";
 import ProfilePage from "@/pages/ProfilePage";
 import UserManagementPage from "@/pages/admin/UserManagementPage";
 import RoleManagementPage from "@/pages/admin/RoleManagementPage";
+import EmployeeManagementPage from "@/pages/admin/EmployeeManagementPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -96,6 +97,11 @@ export default function App() {
             <Route path="/admin/roles" element={
               <RoleRoute allow={["SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN"]}>
                 <RoleManagementPage />
+              </RoleRoute>
+            } />
+            <Route path="/admin/employees" element={
+              <RoleRoute allow={["SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "HR_OFFICER", "DIRECTOR_GENERAL", "DEPUTY_DG", "DEPUTY_DIRECTOR_GENERAL"]}>
+                <EmployeeManagementPage />
               </RoleRoute>
             } />
 

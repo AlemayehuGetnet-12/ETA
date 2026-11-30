@@ -11,6 +11,7 @@
 |---|---|
 | Project | Ethiopian Technology Authority — Enterprise Management System (ETA-EMS) |
 | Backend | Node.js 24 /MaterialUI/Express 4/Multer/Nodemailer/Sharp/OpenApi/Swagger/Supertest/Wiston/Helmet/CORS/Pino/Socket.IO/Jest/vits/Redis/BullMQ / Prisma 5 / SQLite (dev.db) |
+
 | Frontend | React 18/Lucid React PDF/f/Storybook/TanStackTable/Framer Motion/Reacharts/ /Next.js/ Vite 5/Axios/Shadcn/ui/React hookform + Zod / Tailwind CSS 3 / React Router 6 |
 | Database | SQLite `C:\eta\backend\prisma\dev.db` (0.14 MB, seeded) |
 | Servers | Backend `:4000` (stopped), Frontend `:5173` (running) |
@@ -262,9 +263,14 @@
 - [x] Route gated via RoleRoute (SUPER_ADMIN / SYSTEM_ADMINISTRATOR) ✅
 
 ### Phase 6 — Employee Management
-- [ ] Employee list, create, edit, deactivate
-- [ ] Link employees to org units and departments
-- [ ] Employee competency/certification tracking
+- [x] Employee list, create, edit, deactivate (soft — record kept) ✅
+- [x] Create with new login account (role assignment) or link an existing user ✅
+- [x] Link employees to departments (auto transfer history on change) and supervisors ✅
+- [x] Employee detail: facts, subordinates, transfer history, competencies, specializations ✅
+- [x] Competency/certification tracking (add competency, assign specialization w/ cert + expiry) ✅
+- [x] Specialization catalogue seeded (8 domains) ✅
+- [x] Filters: department, status, search (ID/name/title) + stats bar ✅
+- [x] Route `/admin/employees` gated to admins + HR (RoleRoute) ✅
 
 ### Phase 7 — Department Configuration
 - [ ] 24-department configurable UI
@@ -299,7 +305,7 @@
 - [ ] Backend unit tests (Vitest/Jest)
 - [ ] API integration tests
 - [ ] Frontend component tests
-- [ ] Rotate JWT_SECRET to env variable (not committed)
+- [ ] Rotate JWT_SECRET to env variable ( committed)
 - [ ] Migrate to PostgreSQL (production)
 - [ ] Docker Compose for deployment
 - [ ] CI/CD pipeline
@@ -309,7 +315,7 @@
 ## 10. OUTSTANDING ISSUES (Pre-Phase 2)
 
 1. **Backend is stopped** — must restart `node src/server.js` from `C:\eta\backend` before API calls work
-2. **Git not pushed** — 9+ local commits pending push to `github.com/AlemayehuGetnet-12/ETA.git`
+2. **Git  pushed** — 9+ local commits push to `github.com/AlemayehuGetnet-12/ETA
 3. **`Departement.jsx`** — orphaned, should be deleted or routed
 4. **`AboutPage.jsx`** — orphaned, should be deleted
 5. **SQLite `mode:"insensitive"`** — will silently break search queries (line 103 in orgUnits.js)
@@ -490,3 +496,23 @@ Permissions grouped by the 20 resources; each group header shows a none/partial/
 1. 35 roles across 9 categories · 2. 20 resources / 280 permissions in matrix · 3. custom role created with 2 permissions · 4. permissions read back · 5. PATCH replaced permission set (2 → 15) + renamed · 6. detail with counts · 7. duplicate code → 409 · 8. system role delete → 400 · 9. SUPER_ADMIN permission change → 400 · 10. inspector creates role → 403 · 11. SYSTEM_ADMINISTRATOR creates custom role OK · 12. cleanup returns catalogue to 35.
 
 ### Acceptance Status: ✅ COMPLETE — Ready for Phase 6 (Employee Management)
+
+---
+
+## PHASE 6 — EMPLOYEE MANAGEMENT
+**Status: COMPLETE — build passes, 12/12 verification checks green**
+**Date: 2026-11-30**
+
+### Implementation
+| File | Change |
+|---|---|
+| `frontend/src/pages/admin/EmployeeManagementPage.jsx` | New — employee grid with status colors, dept/status filters, search, stats (total/active/on-leave); create modal (new-account or link-existing modes); edit modal (title, phone, employment type, status, department, supervisor); detail drawer (facts, subordinates, transfer history, competencies, specializations, inline competency add); soft deactivate |
+| `frontend/src/lib/api.js` | Added `competenciesApi` (list, create, update, delete, specializations catalogue, assign) |
+| `backend/src/routes/employees.js` | Exposed `userId` in the employee response (needed for link-mode + verification) |
+| `backend/prisma/seed.js` | Seeded 8 technical specializations (Radiation, Electrical, Chemical, Materials, Plant domains) |
+| `App.jsx`, `DashboardSidebar.jsx`, `Navbar.jsx` | `/admin/employees` route (RoleRoute: admins + HR_OFFICER + executives), nav links EN/አማርኛ |
+
+### Verification (test/phase6-check.ps1 — as HR officer persona, via Vite proxy)
+1. Page data loads (3 employees, 24 departments, 35 roles) · 2. Employee created with new account (ETA-2026-0004) · 3. The new account logs in with INSPECTOR role · 4. Double-link rejected 409 · 5. Search + department filter · 6. Competency added (ADVANCED) · 7. Specialization assigned with cert number + expiry · 8. Detail aggregates everything · 9. Department change auto-records transfer history (RADT → ICT) · 10. Inspector cannot edit employees (403) · 11. Deactivate = TERMINATED, record kept · 12. HR cannot delete user accounts (403)
+
+### Acceptance Status: ✅ COMPLETE — Ready for Phase 7 (Department Configuration)

@@ -529,6 +529,9 @@ const isAdminUser = hasRole("SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN");
                         <Link to="/admin/roles" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/75 hover:text-white hover:bg-white/8 transition-colors">
                           <Settings className="h-3.5 w-3.5 text-[#0D9488]" /> {am?"ሚናዎች እና ፈቃዶች":"Roles & Permissions"}
                         </Link>
+                        <Link to="/admin/employees" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/75 hover:text-white hover:bg-white/8 transition-colors">
+                          <Settings className="h-3.5 w-3.5 text-[#0D9488]" /> {am?"ሠራተኞች":"Employees"}
+                        </Link>
                         <Link to="/settings" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/75 hover:text-white hover:bg-white/8 transition-colors">
                           <Settings className="h-3.5 w-3.5 text-[#0D9488]" /> {am?"ቅንብሮች":"Settings"}
                         </Link>

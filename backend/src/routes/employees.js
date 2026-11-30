@@ -17,6 +17,7 @@ const router = Router();
 const EMPLOYEE_SELECT = {
   id: true,
   employeeId: true,
+  userId: true,
   titleEn: true,
   titleAm: true,
   phoneNumber: true,

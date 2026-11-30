@@ -309,6 +309,27 @@ async function main() {
   }
   console.log(`   ✅ ${DEMO_USERS.length} demo role users (password: Demo@1234)`);
 
+  // 10b. Technical specialization catalogue
+  console.log("🎓 Seeding technical specializations...");
+  const SPECIALIZATIONS = [
+    { code: "RAD-SAFETY", nameEn: "Radiation Safety", nameAm: "የጨረራ ደህንነት", domain: "RADIATION" },
+    { code: "NUCLEAR-REG", nameEn: "Nuclear Regulation", nameAm: "የኒውክሌር ቁጥጥር", domain: "RADIATION" },
+    { code: "ELEC-SAFETY", nameEn: "Electrical Safety", nameAm: "የኤሌክትሪካል ደህንነት", domain: "ELECTRICAL" },
+    { code: "ELEC-DESIGN", nameEn: "Electrical Design Review", nameAm: "የኤሌክትሪካል ዲዛይን ግምገማ", domain: "ELECTRICAL" },
+    { code: "CHEM-ANALYSIS", nameEn: "Chemical Analysis", nameAm: "ኬሚካል ትንተና", domain: "CHEMICAL" },
+    { code: "CHEM-SAFETY", nameEn: "Chemical Safety", nameAm: "የኬሚካል ደህንነት", domain: "CHEMICAL" },
+    { code: "MATL-TEST", nameEn: "Materials Testing", nameAm: "የቁሳቁሶች ሙከራ", domain: "MATERIAL" },
+    { code: "PLANT-INSPECT", nameEn: "Plant and Machinery Inspection", nameAm: "የፋብሪካና ማሽን ኢንስፔክሽን", domain: "PLANT" },
+  ];
+  for (const s of SPECIALIZATIONS) {
+    await prisma.technicalSpecialization.upsert({
+      where: { code: s.code },
+      update: { nameEn: s.nameEn, nameAm: s.nameAm },
+      create: s,
+    });
+  }
+  console.log(`   ✅ ${SPECIALIZATIONS.length} specializations seeded`);
+
   // 11. Sample tasks + reports (linked to legacy units)
   console.log("📋 Seeding sample tasks and reports...");
   const unitId = slugToId["radiation-safety-dept"];
