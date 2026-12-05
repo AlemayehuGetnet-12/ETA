@@ -7,7 +7,7 @@ import {
   Newspaper, Calendar, Briefcase,
   BookOpen, FileText, BarChart2, FolderOpen,
   Images, HelpCircle, Users, MapPin,
-  Network, Grid3x3, LogIn, LogOut, UserCog, Shield, ClipboardList, GraduationCap,
+  Network, Grid3x3, LogIn, LogOut, UserCog, Shield, ClipboardList, GraduationCap, TrendingUp,
   ChevronRight, ChevronLeft, ChevronDown,
   Search, Calendar as CalendarIcon,
 } from "lucide-react";
@@ -21,7 +21,8 @@ const NAV_GROUPS = [
   {
     groupEn: null, groupAm: null, // no header for first group
     items: [
-      { to: "/",     icon: LayoutDashboard, labelEn: "Home",     labelAm: "መነሻ" },
+      { to: "/",          icon: LayoutDashboard, labelEn: "Home",         labelAm: "መነሻ" },
+      { to: "/dashboard", icon: TrendingUp,      labelEn: "My Dashboard", labelAm: "ዳሽቦርዴ" },
     ],
   },
   {

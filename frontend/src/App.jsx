@@ -21,6 +21,7 @@ import EmployeeManagementPage from "@/pages/admin/EmployeeManagementPage";
 import DepartmentConfigPage from "@/pages/admin/DepartmentConfigPage";
 import InspectionPage from "@/pages/inspections/InspectionPage";
 import CompetencyMatrixPage from "@/pages/competencies/CompetencyMatrixPage";
+import DashboardPage from "@/pages/dashboard/DashboardPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -119,6 +120,11 @@ export default function App() {
             } />
             <Route path="/competencies" element={
               <ProtectedRoute><CompetencyMatrixPage /></ProtectedRoute>
+            } />
+
+            {/* Phase 9 — Role-specific dashboard */}
+            <Route path="/dashboard" element={
+              <ProtectedRoute><DashboardPage /></ProtectedRoute>
             } />
 
             {/* 404 catch-all */}

@@ -294,11 +294,15 @@
 - [x] Domain filter on specialization catalogue in hero ✅
 
 ### Phase 9 — Role-Specific Dashboards
-- [ ] DG dashboard (org-wide stats)
-- [ ] Department Head dashboard (unit KPIs)
-- [ ] Inspector dashboard (assigned inspections)
-- [ ] HR dashboard (employee stats)
-- [ ] Default user dashboard
+- [x] `/dashboard` route — `DashboardPage` picks the right view from `roleCodes` ✅
+- [x] **DG Dashboard** (SUPER_ADMIN, SYSTEM_ADMINISTRATOR, DIRECTOR_GENERAL, DEPUTY_DG): 6-KPI stat row, inspection overview with status sub-totals, department health progress bars, audit trail summary (by resource + action + last-24h count), notifications ✅
+- [x] **Department Head Dashboard** (DEPARTMENT_HEAD, SECTION_HEAD, UNIT_COORDINATOR, TEAM_LEADER): tasks (pending/review counts), reports, staff count, inspection count, notifications panel ✅
+- [x] **Inspector Dashboard** (SENIOR_INSPECTOR, INSPECTOR, INSPECTION_COORDINATOR): upcoming schedule sorted by date, severity breakdown chart, all assigned inspections, notifications ✅
+- [x] **HR Dashboard** (HR_OFFICER): employee stats, department distribution progress bars, employment-type breakdown, specialization catalogue, recent employees ✅
+- [x] **Default Employee Dashboard**: my tasks, my reports, notifications, quick-links to org-chart/directory/inspections/competencies ✅
+- [x] Shared widget library (`widgets.jsx`): StatCard, SectionHeader, StatusPill, Card, ProgressBar, TaskRow, InspectionRow, NotifRow, Empty ✅
+- [x] "My Dashboard" sidebar link, dropdown link in navbar ✅
+- [x] All 5 data sources verified: employees(5), departments(24), audit stats (40 events/17 resources) ✅
 
 ### Phase 10 — Content Management (dynamic)
 - [ ] News/Events/Vacancies CRUD admin UI

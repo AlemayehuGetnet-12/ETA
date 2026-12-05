@@ -521,6 +521,9 @@ const isAdminUser = hasRole("SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN");
                     <Link to="/profile" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/75 hover:text-white hover:bg-white/8 transition-colors">
                       <User className="h-3.5 w-3.5 text-[#0D9488]" /> {am?"መገለጫዬ":"My Profile"}
                     </Link>
+                    <Link to="/dashboard" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/75 hover:text-white hover:bg-white/8 transition-colors">
+                      <Settings className="h-3.5 w-3.5 text-[#0D9488]" /> {am?"ዳሽቦርዴ":"Dashboard"}
+                    </Link>
                     {isAdminUser && (
                       <>
                         <Link to="/admin/users" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-white/75 hover:text-white hover:bg-white/8 transition-colors">

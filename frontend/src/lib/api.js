@@ -246,7 +246,37 @@ export const contentApi = {
   },
 };
 
-// ── Settings ──────────────────────────────────────────────────
+// ── Dashboard data helpers ─────────────────────────────────────
+export const dashboardApi = {
+  // Org-wide stats for DG
+  orgStats: () => Promise.all([
+    api.get("/employees?status=ACTIVE"),
+    api.get("/departments"),
+    api.get("/inspections"),
+    api.get("/tasks"),
+    api.get("/reports"),
+    api.get("/notifications?unreadOnly=true&limit=5"),
+  ]).then(([emps, depts, ins, tasks, reports, notifs]) => ({
+    employees: emps.data,
+    departments: depts.data,
+    inspections: ins.data,
+    tasks: tasks.data,
+    reports: reports.data,
+    notifications: notifs.data,
+  })),
+  // Inspector-scoped
+  myInspections: () => api.get("/inspections?mine=true"),
+  // HR-scoped
+  hrStats: () => Promise.all([
+    api.get("/employees"),
+    api.get("/departments"),
+    api.get("/competencies/specializations/all"),
+  ]).then(([emps, depts, specs]) => ({ employees: emps.data, departments: depts.data, specializations: specs.data })),
+  // Notifications
+  notifications: (params) => api.get("/notifications", { params }),
+  // Audit log summary
+  auditStats: () => api.get("/audit-logs/stats"),
+};
 export const settingsApi = {
   get: () => api.get("/settings"),
   uploadLogo: (formData) => api.post("/settings/logo", formData, { headers: { "Content-Type": "multipart/form-data" } }),
