@@ -22,6 +22,7 @@ import DepartmentConfigPage from "@/pages/admin/DepartmentConfigPage";
 import InspectionPage from "@/pages/inspections/InspectionPage";
 import CompetencyMatrixPage from "@/pages/competencies/CompetencyMatrixPage";
 import DashboardPage from "@/pages/dashboard/DashboardPage";
+import ContentManagementPage from "@/pages/admin/ContentManagementPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -125,6 +126,13 @@ export default function App() {
             {/* Phase 9 — Role-specific dashboard */}
             <Route path="/dashboard" element={
               <ProtectedRoute><DashboardPage /></ProtectedRoute>
+            } />
+
+            {/* Phase 10 — Content Management */}
+            <Route path="/admin/content" element={
+              <RoleRoute allow={["SUPER_ADMIN","SYSTEM_ADMINISTRATOR","DIRECTOR_GENERAL","HR_OFFICER","RECORDS_OFFICER"]}>
+                <ContentManagementPage />
+              </RoleRoute>
             } />
 
             {/* 404 catch-all */}

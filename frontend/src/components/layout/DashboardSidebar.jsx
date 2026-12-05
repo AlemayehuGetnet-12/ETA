@@ -83,7 +83,8 @@ const NAV_GROUPS = [
       { to: "/admin/users",        icon: UserCog,  labelEn: "User Management",  labelAm: "የተጠቃሚዎች አስተዳደር", adminOnly: true },
       { to: "/admin/roles",        icon: Shield,   labelEn: "Roles & Permissions", labelAm: "ሚናዎች እና ፈቃዶች", adminOnly: true },
       { to: "/admin/employees",    icon: Users,    labelEn: "Employees",           labelAm: "ሠራተኞች",         adminOnly: true },
-      { to: "/admin/departments",  icon: Building2, labelEn: "Departments",         labelAm: "መምሪያዎች",         adminOnly: true },
+      { to: "/admin/departments",  icon: Building2,     labelEn: "Departments",          labelAm: "መምሪያዎች",          adminOnly: true },
+      { to: "/admin/content",     icon: Newspaper,     labelEn: "Content (CMS)",         labelAm: "ይዘት አስተዳደር",      adminOnly: true },
     ],
   },
 ];

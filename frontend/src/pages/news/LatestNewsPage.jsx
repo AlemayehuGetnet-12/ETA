@@ -1,7 +1,9 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Newspaper, Calendar, ArrowRight, Tag } from "lucide-react";
+import { Newspaper, Calendar, ArrowRight, Tag, Loader2 } from "lucide-react";
+import { contentApi } from "@/lib/api";
 
 const fade = (d = 0) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, delay: d } });
 
@@ -116,6 +118,28 @@ function NewsCard({ article, index, am }) {
 export default function LatestNewsPage() {
   const { i18n } = useTranslation();
   const am = i18n.language === "am";
+  const [apiNews, setApiNews] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    contentApi.news.list({ limit: 20 })
+      .then((r) => setApiNews(r.data))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Merge API items (shown first) with static fallback
+  const allNews = [
+    ...apiNews.map((n) => ({
+      id: `api-${n.id}`, date: n.publishedAt || n.createdAt,
+      categoryEn: n.category, categoryAm: n.category,
+      titleEn: n.titleEn, titleAm: n.titleAm || n.titleEn,
+      summaryEn: n.excerptEn || n.bodyEn?.slice(0, 200) || "",
+      summaryAm: n.excerptAm || n.bodyAm?.slice(0, 200) || "",
+      color: "#0D9488",
+    })),
+    ...NEWS,
+  ];
 
   return (
     <div className="min-h-full bg-[#F8FAFC]">
@@ -150,8 +174,11 @@ export default function LatestNewsPage() {
 
       {/* News grid */}
       <div className="mx-auto max-w-screen-lg px-6 py-10">
+        {loading && apiNews.length === 0 && (
+          <div className="flex justify-center py-10"><Loader2 className="h-8 w-8 animate-spin text-[#0D9488]" /></div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {NEWS.map((article, i) => (
+          {allNews.map((article, i) => (
             <NewsCard key={article.id} article={article} index={i} am={am} />
           ))}
         </div>

@@ -305,9 +305,14 @@
 - [x] All 5 data sources verified: employees(5), departments(24), audit stats (40 events/17 resources) ✅
 
 ### Phase 10 — Content Management (dynamic)
-- [ ] News/Events/Vacancies CRUD admin UI
-- [ ] Publications upload & manage
-- [ ] FAQ manage
+- [x] `/admin/content` CMS page — tabbed (News / Events / Vacancies / Publications / FAQ), create/edit/delete/publish-toggle for all 5 types ✅
+- [x] Single generic form modal adapts fields per content type (category, dates, file URL, sort order, bilingual EN + አማርኛ, publish toggle) ✅
+- [x] Route gated to admins, HR, records officers ✅
+- [x] Sidebar "Content (CMS)" admin nav item + navbar link ✅
+- [x] `LatestNewsPage` — API-first with static fallback; shows API news before hardcoded articles ✅
+- [x] `VacanciesPage` — API-first with static fallback ✅
+- [x] `PublicationsPage` — API-first (merged allPubs) with static fallback ✅
+- [x] API verified: news/events/vacancies/publications/faq create + public read + unpublish toggle (3 of each live) ✅
 
 ### Phase 11 — Workflow Engine
 - [ ] Configurable multi-step workflows
