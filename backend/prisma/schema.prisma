@@ -28,6 +28,7 @@ model Department {
   description String?
   isActive    Boolean @default(true)
   sortOrder   Int     @default(0)
+  legacyOrgUnitSlug String? // mapping to Phase 1 OrgUnit (public unit pages)
 
   sections    Section[]
   employees   Employee[]

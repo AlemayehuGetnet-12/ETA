@@ -7,7 +7,7 @@ import {
   Newspaper, Calendar, Briefcase,
   BookOpen, FileText, BarChart2, FolderOpen,
   Images, HelpCircle, Users, MapPin,
-  Network, Grid3x3, LogIn, LogOut, UserCog, Shield,
+  Network, Grid3x3, LogIn, LogOut, UserCog, Shield, ClipboardList, GraduationCap,
   ChevronRight, ChevronLeft, ChevronDown,
   Search, Calendar as CalendarIcon,
 } from "lucide-react";
@@ -70,11 +70,19 @@ const NAV_GROUPS = [
     ],
   },
   {
+    groupEn: "Operations", groupAm: "ሥራዎች",
+    items: [
+      { to: "/inspections",   icon: ClipboardList, labelEn: "Inspections",       labelAm: "ኢንስፔክሽኖች" },
+      { to: "/competencies",  icon: GraduationCap, labelEn: "Competency Matrix", labelAm: "የክህሎት ማትሪክስ" },
+    ],
+  },
+  {
     groupEn: "Administration", groupAm: "አስተዳደር",
     items: [
       { to: "/admin/users",        icon: UserCog,  labelEn: "User Management",  labelAm: "የተጠቃሚዎች አስተዳደር", adminOnly: true },
       { to: "/admin/roles",        icon: Shield,   labelEn: "Roles & Permissions", labelAm: "ሚናዎች እና ፈቃዶች", adminOnly: true },
-      { to: "/admin/employees",    icon: Users,   labelEn: "Employees",        labelAm: "ሠራተኞች", adminOnly: true },
+      { to: "/admin/employees",    icon: Users,    labelEn: "Employees",           labelAm: "ሠራተኞች",         adminOnly: true },
+      { to: "/admin/departments",  icon: Building2, labelEn: "Departments",         labelAm: "መምሪያዎች",         adminOnly: true },
     ],
   },
 ];

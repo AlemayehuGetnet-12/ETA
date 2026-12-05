@@ -18,6 +18,9 @@ import ProfilePage from "@/pages/ProfilePage";
 import UserManagementPage from "@/pages/admin/UserManagementPage";
 import RoleManagementPage from "@/pages/admin/RoleManagementPage";
 import EmployeeManagementPage from "@/pages/admin/EmployeeManagementPage";
+import DepartmentConfigPage from "@/pages/admin/DepartmentConfigPage";
+import InspectionPage from "@/pages/inspections/InspectionPage";
+import CompetencyMatrixPage from "@/pages/competencies/CompetencyMatrixPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -103,6 +106,19 @@ export default function App() {
               <RoleRoute allow={["SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "HR_OFFICER", "DIRECTOR_GENERAL", "DEPUTY_DG", "DEPUTY_DIRECTOR_GENERAL"]}>
                 <EmployeeManagementPage />
               </RoleRoute>
+            } />
+            <Route path="/admin/departments" element={
+              <RoleRoute allow={["SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "DIRECTOR_GENERAL", "DEPUTY_DG", "DEPUTY_DIRECTOR_GENERAL"]}>
+                <DepartmentConfigPage />
+              </RoleRoute>
+            } />
+
+            {/* Phase 8 — Inspections & Competencies (authenticated users, role filtering inside) */}
+            <Route path="/inspections" element={
+              <ProtectedRoute><InspectionPage /></ProtectedRoute>
+            } />
+            <Route path="/competencies" element={
+              <ProtectedRoute><CompetencyMatrixPage /></ProtectedRoute>
             } />
 
             {/* 404 catch-all */}

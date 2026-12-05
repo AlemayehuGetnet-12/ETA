@@ -162,12 +162,14 @@ export const permissionsApi = {
 };
 
 // ── Departments / Employees ────────────────────────────────────
+// ── Sections / Units / Teams (sub-structure) ─────────────────
 export const departmentsApi = {
   list: (params) => api.get("/departments", { params }),
   get: (id) => api.get(`/departments/${id}`),
   create: (data) => api.post("/departments", data),
   update: (id, data) => api.patch(`/departments/${id}`, data),
   delete: (id) => api.delete(`/departments/${id}`),
+  createSub: (kind, data) => api.post(`/departments/${kind}`, data), // sections | units | teams
 };
 
 export const employeesApi = {
@@ -186,6 +188,17 @@ export const competenciesApi = {
   remove: (id) => api.delete(`/competencies/id/${id}`),
   specializations: () => api.get("/competencies/specializations/all"),
   assignSpecialization: (data) => api.post("/competencies/specializations", data),
+};
+
+// ── Inspections ────────────────────────────────────────────────
+export const inspectionsApi = {
+  list: (params) => api.get("/inspections", { params }),
+  get: (id) => api.get(`/inspections/${id}`),
+  create: (data) => api.post("/inspections", data),
+  update: (id, data) => api.patch(`/inspections/${id}`, data),
+  delete: (id) => api.delete(`/inspections/${id}`),
+  approve: (id) => api.post(`/inspections/${id}/approve`),
+  reject: (id, reason) => api.post(`/inspections/${id}/reject`, { reason }),
 };
 
 // ── Notifications ──────────────────────────────────────────────

@@ -23,6 +23,7 @@ const DEPT_SELECT = {
   description: true,
   isActive: true,
   sortOrder: true,
+  legacyOrgUnitSlug: true,
   head: { select: { id: true, employeeId: true, titleEn: true, user: { select: { nameEn: true, nameAm: true, avatarUrl: true } } } },
   _count: { select: { sections: true, employees: true, positions: true, workflows: true, vacancies: true } },
   createdAt: true,
@@ -89,6 +90,7 @@ const deptSchema = z.object({
   type: z.enum(["TECHNICAL", "SUPPORT"]),
   description: z.string().optional().nullable(),
   sortOrder: z.number().int().default(99),
+  legacyOrgUnitSlug: z.string().optional().nullable(),
 });
 
 /**

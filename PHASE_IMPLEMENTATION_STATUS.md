@@ -273,12 +273,25 @@
 - [x] Route `/admin/employees` gated to admins + HR (RoleRoute) ✅
 
 ### Phase 7 — Department Configuration
-- [ ] 24-department configurable UI
-- [ ] Department → OrgUnit mapping
+- [x] 24-slot grid with TECHNICAL/SUPPORT type tabs, slot meter (n/24), deactivate ✅
+- [x] Create / edit modal: code, type, bilingual names, description, sort order, head assignment, OrgUnit mapping (`legacyOrgUnitSlug`) ✅
+- [x] Department detail drawer: stats, structure tree (sections → units → teams), employees ✅
+- [x] Add section / unit / team directly from the structure tree via inline modals ✅
+- [x] Route `/admin/departments` gated to directors + system admins ✅
+- [x] Schema: `legacyOrgUnitSlug` field added to `Department` ✅
+- [x] Departments route updated to expose/accept `legacyOrgUnitSlug` ✅
+- [x] Sidebar "Operations" group added, navbar admin link added ✅
 
 ### Phase 8 — Inspection & Competency
-- [ ] Inspection workflow pages
-- [ ] Competency matrix per employee
+- [x] Inspection list page `/inspections` — status/type filters, Mine-only toggle, stats bar ✅
+- [x] Schedule inspection modal (type, target, department, date, notes) ✅
+- [x] Update drawer: status, severity, follow-up flag, findings, recommendations, completed-date ✅
+- [x] Approve / Reject panel (role-gated, only on COMPLETED inspections) ✅
+- [x] Competency matrix page `/competencies` — per-employee expandable rows ✅
+- [x] Add custom competency inline (name, domain, BASIC→EXPERT level) ✅
+- [x] Assign specialization inline (from seeded catalogue, cert number, certified/expiry dates) ✅
+- [x] Expiring certification highlight (within 90 days amber, expired red) ✅
+- [x] Domain filter on specialization catalogue in hero ✅
 
 ### Phase 9 — Role-Specific Dashboards
 - [ ] DG dashboard (org-wide stats)
