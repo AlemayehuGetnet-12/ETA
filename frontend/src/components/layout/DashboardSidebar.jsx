@@ -44,7 +44,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    groupEn: "About ETA", groupAm: "ስለ ኢቴአ",
+    groupEn: null, groupAm: null, // About dropdown is self-labeled
     items: [
       {
         icon: Building2, labelEn: "About ETA", labelAm: "ስለ ኢቴአ",
@@ -60,7 +60,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    groupEn: "Services", groupAm: "አገልግሎቶች",
+    groupEn: null, groupAm: null, // Services dropdown is self-labeled
     items: [
       {
         icon: Zap, labelEn: "Services", labelAm: "አገልግሎቶች",
@@ -73,7 +73,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    groupEn: "News", groupAm: "ዜናዎች",
+    groupEn: null, groupAm: null, // News dropdown is self-labeled
     items: [
       {
         icon: Newspaper, labelEn: "News & Media", labelAm: "ዜናዎች",
