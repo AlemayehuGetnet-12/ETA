@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { BookOpen, Download, FileText, Search, Filter } from "lucide-react";
+import { BookOpen, Download, FileText, Search, Filter, Loader2 } from "lucide-react";
+import { contentApi } from "@/lib/api";
 
 const fade = (d = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -147,20 +148,37 @@ export default function PublicationsPage() {
   const am = i18n.language === "am";
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [apiPubs, setApiPubs] = useState([]);
 
-  const filtered = PUBLICATIONS.filter(p => {
+  useEffect(() => {
+    contentApi.publications.list()
+      .then((r) => setApiPubs(r.data))
+      .catch(() => {});
+  }, []);
+
+  // Merge API publications with static ones, API first
+  const allPubs = [
+    ...apiPubs.map((p) => ({
+      id: `api-${p.id}`,
+      categoryEn: p.category || "Regulation", categoryAm: p.category || "ደንብ",
+      titleEn: p.titleEn, titleAm: p.titleAm || p.titleEn,
+      descEn: p.description || "", descAm: "",
+      size: "", year: new Date(p.publishedAt || p.createdAt).getFullYear(),
+      color: "#0D9488", href: p.fileUrl,
+    })),
+    ...PUBLICATIONS,
+  ];
+
+  const filtered = allPubs.filter(p => {
     const matchSearch = !search
       || p.titleEn.toLowerCase().includes(search.toLowerCase())
-      || p.titleAm.includes(search)
+      || (p.titleAm || "").includes(search)
       || p.categoryEn.toLowerCase().includes(search.toLowerCase());
     const matchCat = category === "All" || p.categoryEn === category;
     return matchSearch && matchCat;
   });
 
   const categories = am ? CATEGORIES_AM : CATEGORIES_EN;
-  const activeIdx = am
-    ? CATEGORIES_AM.indexOf(category === "All" ? "ሁሉም" : CATEGORIES_AM[CATEGORIES_EN.indexOf(category)])
-    : CATEGORIES_EN.indexOf(category);
 
   const handleCategory = (c, i) => {
     setCategory(CATEGORIES_EN[i]);

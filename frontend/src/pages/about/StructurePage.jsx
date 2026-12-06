@@ -200,7 +200,7 @@ export default function StructurePage() {
                 { en:"Jigjiga", am:"ጅግጅጋ" },
               ];
               return (
-                <Link key={slug} to={`/regional-branches/${slug}`}
+                <Link key={slug} to={`/units/${slug}`}
                   className="group flex items-center gap-2 px-3 py-2 rounded-lg bg-white border hover:shadow-md transition-all hover:-translate-y-0.5 text-xs font-medium"
                   style={{ borderLeftWidth: 3, borderLeftColor: "#D97706", borderTopColor: "#e2e8f0", borderRightColor: "#e2e8f0", borderBottomColor: "#e2e8f0", color: "#1E293B" }}>
                   <span className={am ? "font-ethiopic" : ""}>{am ? names[i].am : names[i].en}</span>

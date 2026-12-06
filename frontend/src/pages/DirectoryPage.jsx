@@ -136,8 +136,7 @@ function TierSection({ tier, units, lang, t }) {
 
 function UnitCard({ unit, lang, t, index }) {
   const color = getDomainColor(unit.domain);
-  const isRegional = unit.tier === "REGIONAL";
-  const to = isRegional ? `/regional-branches/${unit.slug}` : `/units/${unit.slug}`;
+  const to = `/units/${unit.slug}`;
 
   return (
     <motion.div

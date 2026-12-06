@@ -1,7 +1,9 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Briefcase, MapPin, Clock, ArrowRight, Users, Calendar } from "lucide-react";
+import { Briefcase, MapPin, Clock, ArrowRight, Users, Calendar, Loader2 } from "lucide-react";
+import { contentApi } from "@/lib/api";
 
 const fade = (d = 0) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, delay: d } });
 
@@ -88,6 +90,32 @@ const HOW_TO_APPLY = [
 export default function VacanciesPage() {
   const { i18n } = useTranslation();
   const am = i18n.language === "am";
+  const [apiVacancies, setApiVacancies] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    contentApi.vacancies.list()
+      .then((r) => setApiVacancies(r.data))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Merge API items first, then static fallback
+  const allVacancies = [
+    ...apiVacancies.map((v) => ({
+      id: `api-${v.id}`, status: "open", color: "#0D9488",
+      refNo: v.slug || v.id,
+      titleEn: v.titleEn, titleAm: v.titleAm || v.titleEn,
+      unitEn: v.department?.nameEn || "", unitAm: v.department?.nameAm || "",
+      locationEn: "Addis Ababa Headquarters", locationAm: "አዲስ አበባ ዋና መ/ቤት",
+      typeEn: v.positionType || "PERMANENT", typeAm: v.positionType || "PERMANENT",
+      deadlineEn: v.deadline ? new Date(v.deadline).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "Open",
+      deadlineAm: v.deadline ? new Date(v.deadline).toLocaleDateString("am-ET") : "ክፍት",
+      requirementsEn: v.requirements ? v.requirements.split("\n") : [],
+      requirementsAm: [],
+    })),
+    ...VACANCIES,
+  ];
 
   return (
     <div className="min-h-full bg-[#F8FAFC]">
@@ -130,7 +158,7 @@ export default function VacanciesPage() {
       <div className="mx-auto max-w-screen-lg px-6 py-10 space-y-10">
         {/* Vacancies list */}
         <div className="space-y-4">
-          {VACANCIES.map((v, i) => (
+          {allVacancies.map((v, i) => (
             <motion.div key={v.id} {...fade(0.06 * i)}
               className="bg-white rounded-xl border border-border hover:shadow-lg transition-all overflow-hidden"
               style={{ borderLeftWidth: 4, borderLeftColor: v.color }}>
