@@ -27,8 +27,20 @@ const NAV_GROUPS = [
   {
     groupEn: null, groupAm: null,
     items: [
-      { to: "/",          icon: LayoutDashboard, labelEn: "Home",         labelAm: "መነሻ" },
-      { to: "/dashboard", icon: TrendingUp,      labelEn: "My Dashboard", labelAm: "ዳሽቦርዴ" },
+      { to: "/", icon: LayoutDashboard, labelEn: "Home", labelAm: "መነሻ" },
+      {
+        icon: TrendingUp, labelEn: "My Workspace", labelAm: "የእኔ ስፍራ",
+        isDropdown: true,
+        matchPrefixes: ["/dashboard", "/profile", "/inspections", "/competencies", "/workflows", "/companies"],
+        children: [
+          { to: "/dashboard",    icon: TrendingUp,    labelEn: "My Dashboard",      labelAm: "ዳሽቦርዴ" },
+          { to: "/profile",      icon: UserCog,       labelEn: "My Profile",        labelAm: "መገለጫዬ" },
+          { to: "/inspections",  icon: ClipboardList, labelEn: "Inspections",       labelAm: "ኢንስፔክሽኖች" },
+          { to: "/competencies", icon: GraduationCap, labelEn: "Competency Matrix", labelAm: "የክህሎት ማትሪክስ" },
+          { to: "/workflows",    icon: GitBranch,     labelEn: "Workflows",         labelAm: "ሥራ ፍሰቶች" },
+          { to: "/companies",    icon: Building2,     labelEn: "Companies",         labelAm: "ኩባንያዎች" },
+        ],
+      },
     ],
   },
   {
@@ -97,16 +109,11 @@ const NAV_GROUPS = [
       { to: "/gallery",    icon: Images,     labelEn: "Gallery",      labelAm: "ምስሎች" },
       { to: "/faq",        icon: HelpCircle, labelEn: "FAQ",          labelAm: "ተደጋጋሚ ጥያቄዎች" },
       { to: "/contact",    icon: Users,      labelEn: "Contact Us",   labelAm: "ያናግሩን" },
-      { to: "/profile",    icon: UserCog,    labelEn: "My Profile",   labelAm: "መገለጫዬ" },
     ],
   },
   {
     groupEn: "Operations", groupAm: "ሥራዎች",
     items: [
-      { to: "/inspections",  icon: ClipboardList, labelEn: "Inspections",       labelAm: "ኢንስፔክሽኖች" },
-      { to: "/competencies", icon: GraduationCap, labelEn: "Competency Matrix", labelAm: "የክህሎት ማትሪክስ" },
-      { to: "/workflows",    icon: GitBranch,     labelEn: "Workflows",         labelAm: "ሥራ ፍሰቶች" },
-      { to: "/companies",    icon: Building2,     labelEn: "Companies",         labelAm: "ኩባንያዎች" },
       {
         icon: Briefcase, labelEn: "Recruitment", labelAm: "ምልምላ",
         isDropdown: true, matchPrefix: "/recruitment",
