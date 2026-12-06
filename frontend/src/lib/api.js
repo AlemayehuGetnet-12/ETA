@@ -246,6 +246,20 @@ export const contentApi = {
   },
 };
 
+// ── Companies & Service Requests ──────────────────────────────
+export const companiesApi = {
+  list: (params) => api.get("/companies", { params }),
+  get: (id) => api.get(`/companies/${id}`),
+  create: (data) => api.post("/companies", data),
+  update: (id, data) => api.patch(`/companies/${id}`, data),
+  delete: (id) => api.delete(`/companies/${id}`),
+  // Service requests
+  createRequest: (data) => api.post("/companies/requests", data),
+  listRequests: (params) => api.get("/companies/requests/all", { params }),
+  getRequest: (id) => api.get(`/companies/requests/${id}`),
+  updateRequest: (id, data) => api.patch(`/companies/requests/${id}`, data),
+};
+
 // ── Workflows ─────────────────────────────────────────────────
 export const workflowsApi = {
   list: (params) => api.get("/workflows", { params }),

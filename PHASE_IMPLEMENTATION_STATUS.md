@@ -326,8 +326,15 @@
 - [x] API verified: create (3 steps), list (3 wfs), start instance, act step 1 → IN_PROGRESS step 2, final APPROVED ✅
 
 ### Phase 12 — External Company Services
-- [ ] Company registration
-- [ ] Service request portal
+- [x] `/companies` page — two tabs: Companies grid + Service Requests ✅
+- [x] Register company modal (name EN/አማርኛ, reg number, sector, email, phone, address, active toggle) ✅
+- [x] Company detail drawer (contact info grid, stats, all service requests for that company) ✅
+- [x] Submit service request modal (type, bilingual title, description) linked to any company ✅
+- [x] Service requests tab with status filter chips (ALL / SUBMITTED / UNDER_REVIEW / IN_PROGRESS / COMPLETED / REJECTED) ✅
+- [x] One-click status workflow buttons (Review → Start → Complete / Reject) for managers ✅
+- [x] Route `/companies` gated to authenticated users; create/edit/deactivate gated to customer service + compliance roles ✅
+- [x] Sidebar "Companies" nav item, `companiesApi` added to api.js ✅
+- [x] API verified: company created (CMP-2026-004), request submitted (SR-1796524353441, SUBMITTED → UNDER_REVIEW) ✅
 
 ### Phase 13 — Testing, Security Hardening & Deployment
 - [ ] Backend unit tests (Vitest/Jest)

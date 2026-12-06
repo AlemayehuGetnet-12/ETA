@@ -24,6 +24,7 @@ import CompetencyMatrixPage from "@/pages/competencies/CompetencyMatrixPage";
 import DashboardPage from "@/pages/dashboard/DashboardPage";
 import ContentManagementPage from "@/pages/admin/ContentManagementPage";
 import WorkflowPage from "@/pages/workflows/WorkflowPage";
+import CompaniesPage from "@/pages/companies/CompaniesPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -139,6 +140,11 @@ export default function App() {
             {/* Phase 11 — Workflow Engine */}
             <Route path="/workflows" element={
               <ProtectedRoute><WorkflowPage /></ProtectedRoute>
+            } />
+
+            {/* Phase 12 — External Company Services */}
+            <Route path="/companies" element={
+              <ProtectedRoute><CompaniesPage /></ProtectedRoute>
             } />
 
             {/* 404 catch-all */}

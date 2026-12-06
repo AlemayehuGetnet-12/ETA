@@ -75,7 +75,8 @@ const NAV_GROUPS = [
     items: [
       { to: "/inspections",   icon: ClipboardList,  labelEn: "Inspections",       labelAm: "ኢንስፔክሽኖች" },
       { to: "/competencies",  icon: GraduationCap,  labelEn: "Competency Matrix", labelAm: "የክህሎት ማትሪክስ" },
-      { to: "/workflows",     icon: GitBranch,      labelEn: "Workflows",         labelAm: "ሥራ ፍሰቶች" },
+      { to: "/workflows",     icon: GitBranch,     labelEn: "Workflows",         labelAm: "ሥራ ፍሰቶች" },
+      { to: "/companies",     icon: Building2,     labelEn: "Companies",         labelAm: "ኩባንያዎች" },
     ],
   },
   {
