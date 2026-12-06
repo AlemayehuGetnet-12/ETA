@@ -38,13 +38,13 @@ const RESOURCES_LINKS = [
   { to:"/resources/other",       icon:FolderOpen,labelEn:"Other Resources",       labelAm:"ሌሎቹ ሀብቶች",  descEn:"Forms & guidelines",         descAm:"ቅጾች፣ መመሪያዎች",    accent:"#0D9488" },
 ];
 
-// Simple links shown directly in nav bar
-const SIMPLE_NAV = [
-  { to:"/org-chart", keyEn:"Org Chart",  keyAm:"ቻርት"   },
-  { to:"/directory", keyEn:"Directory",  keyAm:"ማውጫ"   },
-  { to:"/gallery",   keyEn:"Gallery",    keyAm:"ምስሎች"  },
-  { to:"/faq",       keyEn:"FAQ",        keyAm:"FAQ"    },
-  { to:"/contact",   keyEn:"Contact",    keyAm:"ያናግሩን" },
+// Explore links — rendered as a dropdown (not flat links)
+const EXPLORE_LINKS = [
+  { to:"/org-chart", icon:Network,    labelEn:"Org Chart",  labelAm:"ድርጅት ቻርት",  descEn:"Interactive organization tree",  descAm:"የድርጅት መዋቅር",   accent:"#0D9488" },
+  { to:"/directory",  icon:Grid3x3,    labelEn:"Directory",  labelAm:"ማውጫ",       descEn:"Searchable staff directory",     descAm:"የሠራተኞች ዝርዝር",  accent:"#0D9488" },
+  { to:"/gallery",    icon:Images,     labelEn:"Gallery",    labelAm:"ምስሎች",     descEn:"Photos & events gallery",         descAm:"የምስል ማሳያ",       accent:"#D97706" },
+  { to:"/faq",        icon:HelpCircle, labelEn:"FAQ",        labelAm:"ተደጋጋሚ ጥያቄዎች", descEn:"Frequently asked questions",  descAm:"ጥያቄዎችና መልሶች",  accent:"#0D9488" },
+  { to:"/contact",    icon:Users,      labelEn:"Contact Us", labelAm:"ያናግሩን",    descEn:"Reach out to ETA",               descAm:"ኢቴአን ያነግሩ",     accent:"#0F2A4A" },
 ];
 
 // ─── NavDropdown ────────────────────────────────────────────
@@ -350,21 +350,14 @@ const isAdminUser = hasRole("SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN");
               headerLabel={am?"ሀብቶች — ሰነዶች":"Resources"}
             />
 
-            {/* Simple links */}
-            {SIMPLE_NAV.map(({ to, keyEn, keyAm }) => {
-              const active = location.pathname.startsWith(to);
-              return (
-                <Link key={to} to={to}
-                  className={cn(
-                    "px-2 py-1.5 rounded-md text-[11px] font-semibold transition-all whitespace-nowrap",
-                    active ? "text-[#5EEAD4]" : "text-white/80 hover:text-white hover:bg-white/8"
-                  )}
-                  style={active ? { backgroundColor:"rgba(13,148,136,0.18)" } : {}}
-                >
-                  {am ? keyAm : keyEn}
-                </Link>
-              );
-            })}
+            {/* Explore dropdown (replaces flat simple links) */}
+            <NavDropdown
+              label={am?"ያስሱ":"Explore"}
+              links={EXPLORE_LINKS}
+              currentPath={location.pathname}
+              accentColor="#0D9488"
+              headerLabel={am?"ያስሱ — መስለው ይሂዱ":"Explore"}
+            />
 
             {/* ── 3-line quick menu ── */}
             <div ref={dashRef} className="relative ml-0.5">
@@ -419,17 +412,6 @@ const isAdminUser = hasRole("SUPER_ADMIN", "SYSTEM_ADMINISTRATOR", "ADMIN");
                           {am?"EN":"አማ"}
                         </span>
                       </button>
-                      {/* FAQ */}
-                      <Link to="/faq" onClick={() => setDashOpen(false)}
-                        className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors hover:bg-white/8">
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ background:"rgba(13,148,136,0.2)" }}>
-                          <HelpCircle className="h-3.5 w-3.5" style={{ color:"#0D9488" }} />
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold text-white">{am?"ተደጋጋሚ ጥያቄዎች":"FAQ"}</p>
-                          <p className="text-[10px]" style={{ color:"rgba(255,255,255,0.35)" }}>{am?"ጥያቄዎችና መልሶች":"Frequently asked questions"}</p>
-                        </div>
-                      </Link>
                       <div className="h-px mx-2 my-0.5" style={{ background:"rgba(255,255,255,0.08)" }} />
                       {/* Login / User */}
                       {user ? (
