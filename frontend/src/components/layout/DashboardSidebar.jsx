@@ -7,7 +7,7 @@ import {
   Newspaper, Calendar, Briefcase,
   BookOpen, FileText, BarChart2, FolderOpen,
   Images, HelpCircle, Users, MapPin,
-  Network, Grid3x3, LogIn, LogOut, UserCog, Shield, ClipboardList, GraduationCap, TrendingUp,
+  Network, Grid3x3, LogIn, LogOut, UserCog, Shield, ClipboardList, GraduationCap, TrendingUp, GitBranch,
   ChevronRight, ChevronLeft, ChevronDown,
   Search, Calendar as CalendarIcon,
 } from "lucide-react";
@@ -73,8 +73,9 @@ const NAV_GROUPS = [
   {
     groupEn: "Operations", groupAm: "ሥራዎች",
     items: [
-      { to: "/inspections",   icon: ClipboardList, labelEn: "Inspections",       labelAm: "ኢንስፔክሽኖች" },
-      { to: "/competencies",  icon: GraduationCap, labelEn: "Competency Matrix", labelAm: "የክህሎት ማትሪክስ" },
+      { to: "/inspections",   icon: ClipboardList,  labelEn: "Inspections",       labelAm: "ኢንስፔክሽኖች" },
+      { to: "/competencies",  icon: GraduationCap,  labelEn: "Competency Matrix", labelAm: "የክህሎት ማትሪክስ" },
+      { to: "/workflows",     icon: GitBranch,      labelEn: "Workflows",         labelAm: "ሥራ ፍሰቶች" },
     ],
   },
   {

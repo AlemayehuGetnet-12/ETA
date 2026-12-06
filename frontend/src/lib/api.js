@@ -246,6 +246,20 @@ export const contentApi = {
   },
 };
 
+// ── Workflows ─────────────────────────────────────────────────
+export const workflowsApi = {
+  list: (params) => api.get("/workflows", { params }),
+  get: (id) => api.get(`/workflows/${id}`),
+  create: (data) => api.post("/workflows", data),
+  update: (id, data) => api.patch(`/workflows/${id}`, data),
+  delete: (id) => api.delete(`/workflows/${id}`),
+  // Instances
+  startInstance: (data) => api.post("/workflows/instances", data),
+  myInstances: () => api.get("/workflows/instances/mine"),
+  getInstance: (id) => api.get(`/workflows/instances/${id}`),
+  act: (id, data) => api.post(`/workflows/instances/${id}/act`, data),
+};
+
 // ── Dashboard data helpers ─────────────────────────────────────
 export const dashboardApi = {
   // Org-wide stats for DG

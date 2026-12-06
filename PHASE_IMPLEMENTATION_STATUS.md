@@ -315,9 +315,15 @@
 - [x] API verified: news/events/vacancies/publications/faq create + public read + unpublish toggle (3 of each live) ✅
 
 ### Phase 11 — Workflow Engine
-- [ ] Configurable multi-step workflows
-- [ ] Approval chains
-- [ ] Notifications (in-app)
+- [x] `/workflows` page — two views: Definitions and My Instances ✅
+- [x] Workflow definitions: card grid, type badge, step preview chain, instance count ✅
+- [x] Create / edit workflow modal with interactive step builder (name + approver role per step) ✅
+- [x] Start instance modal (subject type, subject ID, bilingual title) ✅
+- [x] Instance detail / act drawer: visual step tracker, approval trail, decision panel (APPROVED/REJECTED/RETURNED/DELEGATED + comment) ✅
+- [x] Notifications sent to initiator on each step decision ✅
+- [x] Route `/workflows` gated to authenticated users; definition create/edit/delete gated to directors + admins ✅
+- [x] "Workflows" sidebar nav item + workflowsApi in api.js ✅
+- [x] API verified: create (3 steps), list (3 wfs), start instance, act step 1 → IN_PROGRESS step 2, final APPROVED ✅
 
 ### Phase 12 — External Company Services
 - [ ] Company registration

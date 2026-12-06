@@ -23,6 +23,7 @@ import InspectionPage from "@/pages/inspections/InspectionPage";
 import CompetencyMatrixPage from "@/pages/competencies/CompetencyMatrixPage";
 import DashboardPage from "@/pages/dashboard/DashboardPage";
 import ContentManagementPage from "@/pages/admin/ContentManagementPage";
+import WorkflowPage from "@/pages/workflows/WorkflowPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -133,6 +134,11 @@ export default function App() {
               <RoleRoute allow={["SUPER_ADMIN","SYSTEM_ADMINISTRATOR","DIRECTOR_GENERAL","HR_OFFICER","RECORDS_OFFICER"]}>
                 <ContentManagementPage />
               </RoleRoute>
+            } />
+
+            {/* Phase 11 — Workflow Engine */}
+            <Route path="/workflows" element={
+              <ProtectedRoute><WorkflowPage /></ProtectedRoute>
             } />
 
             {/* 404 catch-all */}
