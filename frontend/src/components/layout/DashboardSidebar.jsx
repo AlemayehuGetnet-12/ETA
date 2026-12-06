@@ -41,6 +41,14 @@ const NAV_GROUPS = [
           { to: "/companies",    icon: Building2,     labelEn: "Companies",         labelAm: "ኩባንያዎች" },
         ],
       },
+      {
+        icon: Briefcase, labelEn: "Recruitment", labelAm: "ምልምላ",
+        isDropdown: true, matchPrefix: "/recruitment",
+        children: [
+          { to: "/recruitment",     icon: LayoutDashboard, labelEn: "Overview",     labelAm: "ዳሽቦርድ" },
+          { to: "/recruitment/new", icon: Briefcase,       labelEn: "Post Vacancy", labelAm: "ቦታ ፍጠር" },
+        ],
+      },
     ],
   },
   {
@@ -102,24 +110,17 @@ const NAV_GROUPS = [
     ],
   },
   {
-    groupEn: "Explore", groupAm: "ያስሱ",
-    items: [
-      { to: "/org-chart",  icon: Network,    labelEn: "Org Chart",    labelAm: "ድርጅት ቻርት" },
-      { to: "/directory",  icon: Grid3x3,    labelEn: "Directory",    labelAm: "ማውጫ" },
-      { to: "/gallery",    icon: Images,     labelEn: "Gallery",      labelAm: "ምስሎች" },
-      { to: "/faq",        icon: HelpCircle, labelEn: "FAQ",          labelAm: "ተደጋጋሚ ጥያቄዎች" },
-      { to: "/contact",    icon: Users,      labelEn: "Contact Us",   labelAm: "ያናግሩን" },
-    ],
-  },
-  {
-    groupEn: "Operations", groupAm: "ሥራዎች",
+    groupEn: null, groupAm: null, // Explore dropdown is self-labeled
     items: [
       {
-        icon: Briefcase, labelEn: "Recruitment", labelAm: "ምልምላ",
-        isDropdown: true, matchPrefix: "/recruitment",
+        icon: Grid3x3, labelEn: "Explore", labelAm: "ያስሱ",
+        isDropdown: true, matchPrefix: "/explore",
         children: [
-          { to: "/recruitment",     icon: LayoutDashboard, labelEn: "Overview",     labelAm: "ዳሽቦርድ" },
-          { to: "/recruitment/new", icon: Briefcase,       labelEn: "Post Vacancy", labelAm: "ቦታ ፍጠር" },
+          { to: "/org-chart", icon: Network,      labelEn: "Org Chart",   labelAm: "ድርጅት ቻርት" },
+          { to: "/directory", icon: Grid3x3,      labelEn: "Directory",   labelAm: "ማውጫ" },
+          { to: "/gallery",   icon: Images,       labelEn: "Gallery",     labelAm: "ምስሎች" },
+          { to: "/faq",       icon: HelpCircle,   labelEn: "FAQ",         labelAm: "ተደጋጋሚ ጥያቄዎች" },
+          { to: "/contact",   icon: Users,        labelEn: "Contact Us",  labelAm: "ያናግሩን" },
         ],
       },
     ],
