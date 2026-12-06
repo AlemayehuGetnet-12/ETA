@@ -87,7 +87,7 @@ const NAV_GROUPS = [
     ],
   },
   {
-    groupEn: "Resources", groupAm: "ሀብቶች",
+    groupEn: null, groupAm: null, // Resources dropdown is self-labeled
     items: [
       {
         icon: BookOpen, labelEn: "Resources", labelAm: "ሀብቶች",
