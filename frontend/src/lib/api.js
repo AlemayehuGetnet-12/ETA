@@ -274,7 +274,31 @@ export const workflowsApi = {
   act: (id, data) => api.post(`/workflows/instances/${id}/act`, data),
 };
 
-// ── Dashboard data helpers ─────────────────────────────────────
+// ── Recruitment Module ─────────────────────────────────────────
+export const jobVacanciesApi = {
+  list: (params) => api.get("/vacancies", { params }),
+  listPublic: () => api.get("/vacancies/public"),
+  getByLink: (link) => api.get(`/vacancies/link/${link}`),
+  get: (id) => api.get(`/vacancies/${id}`),
+  create: (data) => api.post("/vacancies", data),
+  update: (id, data) => api.patch(`/vacancies/${id}`, data),
+  delete: (id) => api.delete(`/vacancies/${id}`),
+  submit: (id) => api.post(`/vacancies/${id}/submit`),
+  decide: (id, data) => api.post(`/vacancies/${id}/decision`, data),
+  publish: (id) => api.post(`/vacancies/${id}/publish`),
+  close: (id) => api.post(`/vacancies/${id}/close`),
+};
+
+export const applicantsApi = {
+  apply: (link, formData) => api.post(`/applicants/apply/${link}`, formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  listByVacancy: (vacancyId, params) => api.get(`/applicants/vacancy/${vacancyId}`, { params }),
+  addManual: (vacancyId, formData) => api.post(`/applicants/vacancy/${vacancyId}`, formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  updateStatus: (id, data) => api.patch(`/applicants/${id}/status`, data),
+  scheduleInterview: (id, data) => api.post(`/applicants/${id}/interview`, data),
+  convert: (id) => api.post(`/applicants/${id}/convert`),
+  getOnboarding: (id) => api.get(`/applicants/${id}/onboarding`),
+  toggleTask: (id, taskId) => api.post(`/applicants/${id}/onboarding/${taskId}`),
+};
 export const dashboardApi = {
   // Org-wide stats for DG
   orgStats: () => Promise.all([

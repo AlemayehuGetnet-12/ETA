@@ -25,6 +25,8 @@ import companiesRouter from "./routes/companies.js";
 import contentRouter from "./routes/content.js";
 import notificationsRouter from "./routes/notifications.js";
 import auditLogsRouter from "./routes/auditLogs.js";
+import vacanciesRouter from "./routes/vacancies.js";
+import applicantsRouter from "./routes/applicants.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -121,6 +123,9 @@ app.use("/api/workflows", workflowsRouter);
 app.use("/api/companies", companiesRouter);
 app.use("/api/notifications", notificationsRouter);
 app.use("/api/audit-logs", auditLogsRouter);
+// Recruitment module
+app.use("/api/vacancies", vacanciesRouter);
+app.use("/api/applicants", applicantsRouter);
 // Public content
 app.use("/api/content", contentRouter);
 // Convenience aliases: /api/news, /api/events, /api/vacancies, /api/publications, /api/faq

@@ -25,6 +25,12 @@ import DashboardPage from "@/pages/dashboard/DashboardPage";
 import ContentManagementPage from "@/pages/admin/ContentManagementPage";
 import WorkflowPage from "@/pages/workflows/WorkflowPage";
 import CompaniesPage from "@/pages/companies/CompaniesPage";
+// Recruitment module
+import RecruitmentDashboard from "@/pages/recruitment/RecruitmentDashboard";
+import VacancyFormPage from "@/pages/recruitment/VacancyFormPage";
+import VacancyDetailPage from "@/pages/recruitment/VacancyDetailPage";
+import PublicApplicationPage from "@/pages/recruitment/PublicApplicationPage";
+import OnboardingPage from "@/pages/recruitment/OnboardingPage";
 
 // About
 import OverviewPage from "@/pages/about/OverviewPage";
@@ -55,6 +61,7 @@ export default function App() {
         <Routes>
           {/* Public standalone routes */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/apply/:link" element={<PublicApplicationPage />} />
 
           {/* App shell with Navbar + Sidebar + Footer */}
           <Route element={<AppLayout />}>
@@ -145,6 +152,27 @@ export default function App() {
             {/* Phase 12 — External Company Services */}
             <Route path="/companies" element={
               <ProtectedRoute><CompaniesPage /></ProtectedRoute>
+            } />
+
+            {/* Recruitment Module */}
+            <Route path="/recruitment" element={
+              <ProtectedRoute><RecruitmentDashboard /></ProtectedRoute>
+            } />
+            <Route path="/recruitment/new" element={
+              <RoleRoute allow={["SUPER_ADMIN","SYSTEM_ADMINISTRATOR","HR_OFFICER","DIRECTOR_GENERAL","DEPUTY_DG","DEPUTY_DIRECTOR_GENERAL"]}>
+                <VacancyFormPage />
+              </RoleRoute>
+            } />
+            <Route path="/recruitment/:id/edit" element={
+              <RoleRoute allow={["SUPER_ADMIN","SYSTEM_ADMINISTRATOR","HR_OFFICER","DIRECTOR_GENERAL","DEPUTY_DG","DEPUTY_DIRECTOR_GENERAL"]}>
+                <VacancyFormPage />
+              </RoleRoute>
+            } />
+            <Route path="/recruitment/:id" element={
+              <ProtectedRoute><VacancyDetailPage /></ProtectedRoute>
+            } />
+            <Route path="/recruitment/:id/applicants/:applicantId/onboarding" element={
+              <ProtectedRoute><OnboardingPage /></ProtectedRoute>
             } />
 
             {/* 404 catch-all */}
