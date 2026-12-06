@@ -97,7 +97,9 @@
     "demoHint": "Click any role below for instant access",
     "signingIn": "Signing in...",
     "logout": "Sign Out",
-    "sessionExpired": "Your session expired. Please sign in again."
+    "sessionExpired": "Your session expired. Please sign in again.",
+    "forgotPassword": "Forgot password?",
+    "login": "Sign In"
   },
   "roles": {
     "SUPER_ADMIN": "Super Admin",

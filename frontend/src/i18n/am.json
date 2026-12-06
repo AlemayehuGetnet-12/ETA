@@ -97,7 +97,9 @@
     "demoHint": "ለፈጣን መዳረሻ ማንኛውም ሚና ይጫኑ",
     "signingIn": "በመግባት ላይ...",
     "logout": "ውጣ",
-    "sessionExpired": "ክፈለ ጊዜዎ አልቋል። እባክዎ እንደገና ይግቡ።"
+    "sessionExpired": "ክፈለ ጊዜዎ አልቋል። እባክዎ እንደገና ይግቡ።",
+    "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
+    "login": "ግቡ"
   },
   "roles": {
     "SUPER_ADMIN": "ሱፐር አስተዳዳሪ",
