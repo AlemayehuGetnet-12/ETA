@@ -66,8 +66,29 @@ router.post("/login", validate(loginSchema), async (req, res) => {
   });
   if (!user) return res.status(401).json({ error: "Invalid email or password" });
   if (user.status !== "ACTIVE") return res.status(403).json({ error: "Account is not active" });
+
+  // ── Account lockout check ─────────────────────────────────
+  if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+    const remaining = Math.ceil((new Date(user.lockedUntil) - Date.now()) / 60000);
+    return res.status(423).json({ error: `Account locked. Try again in ${remaining} minute(s).` });
+  }
+
   const valid = await bcrypt.compare(password, user.password);
-  if (!valid) return res.status(401).json({ error: "Invalid email or password" });
+
+  if (!valid) {
+    // Increment failed logins; lock after 5 consecutive failures for 15 min
+    const fails = (user.failedLogins || 0) + 1;
+    const lockedUntil = fails >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null;
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { failedLogins: fails, ...(lockedUntil ? { lockedUntil, status: "LOCKED" } : {}) },
+    });
+    if (lockedUntil) {
+      await logAudit(req, { action: "LOCKED", resource: "USER", resourceId: user.id, meta: { reason: "5 failed logins" } });
+      return res.status(423).json({ error: "Account locked after 5 failed attempts. Try again in 15 minutes." });
+    }
+    return res.status(401).json({ error: "Invalid email or password" });
+  }
 
   // Revoke previous sessions on new login (single-session policy)
   await prisma.session.updateMany({ where: { userId: user.id, isRevoked: false }, data: { isRevoked: true } });
@@ -78,7 +99,7 @@ router.post("/login", validate(loginSchema), async (req, res) => {
   const role = pickPrimaryRole(roles.map((r) => r.code));
   await prisma.user.update({
     where: { id: user.id },
-    data: { lastLoginAt: new Date(), failedLogins: 0, lockedUntil: null },
+    data: { lastLoginAt: new Date(), failedLogins: 0, lockedUntil: null, status: "ACTIVE" },
   });
   await logAudit(req, { action: "LOGIN", resource: "USER", resourceId: user.id, meta: { email } });
 
@@ -212,7 +233,11 @@ router.post("/demo-login", async (req, res) => {
  */
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
-  newPassword: z.string().min(8, "New password must be at least 8 characters"),
+  newPassword: z.string()
+    .min(8, "New password must be at least 8 characters")
+    .regex(/[A-Z]/, "Must contain at least one uppercase letter")
+    .regex(/[0-9]/, "Must contain at least one number")
+    .regex(/[^A-Za-z0-9]/, "Must contain at least one special character"),
 });
 
 router.post("/change-password", authenticate, validate(changePasswordSchema), async (req, res) => {

@@ -28,11 +28,38 @@ import auditLogsRouter from "./routes/auditLogs.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+const isProd = process.env.NODE_ENV === "production";
 
-// ── Security & performance middleware ──────────────────────────
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+// ── Security hardening ─────────────────────────────────────────
+// Validate critical env vars at startup
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error("FATAL: JWT_SECRET is not set or too short (min 32 chars)");
+  process.exit(1);
+}
+if (isProd && process.env.JWT_SECRET.includes("CHANGE_THIS")) {
+  console.error("FATAL: Default JWT_SECRET detected in production");
+  process.exit(1);
+}
+
+// ── Helmet: CSP + standard security headers ───────────────────
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  contentSecurityPolicy: isProd ? {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:", "blob:"],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: [],
+    },
+  } : false,
+  hsts: isProd ? { maxAge: 31536000, includeSubDomains: true } : false,
+}));
 app.use(compression());
-app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+app.use(morgan(isProd ? "combined" : "dev"));
 
 // ── CORS ───────────────────────────────────────────────────────
 app.use(cors({
@@ -58,7 +85,23 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/docs", swaggerServe, swaggerSetup(swaggerSpec, { customSiteTitle: "ETA API Docs" }));
 
 // ── Health check ───────────────────────────────────────────────
-app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "eta-backend", ts: new Date().toISOString() }));
+app.get("/api/health", async (_req, res) => {
+  let db = "ok";
+  try {
+    const { default: prisma } = await import("./lib/prisma.js");
+    await prisma.$queryRaw`SELECT 1`;
+  } catch (e) {
+    db = `error: ${e.message}`;
+  }
+  res.json({
+    status: db === "ok" ? "ok" : "degraded",
+    service: "eta-backend",
+    version: process.env.npm_package_version || "1.0.0",
+    env: process.env.NODE_ENV,
+    db,
+    ts: new Date().toISOString(),
+  });
+});
 
 // ── API Routes ──────────────────────────────────────────────────
 app.use("/api/auth", authRouter);
@@ -106,6 +149,18 @@ app.listen(PORT, () => {
   console.log(`\n🚀 ETA Backend running on http://localhost:${PORT}`);
   console.log(`📚 API Docs: http://localhost:${PORT}/api/docs`);
   console.log(`🌍 ENV: ${process.env.NODE_ENV}\n`);
+
+  // ── Cleanup expired sessions every 6 hours ───────────────
+  const cleanupSessions = async () => {
+    try {
+      const { count } = await (await import("./lib/prisma.js")).default.session.deleteMany({
+        where: { OR: [{ expiresAt: { lt: new Date() } }, { isRevoked: true, updatedAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } }] },
+      });
+      if (count > 0) console.log(`🧹 Cleaned up ${count} expired/revoked sessions`);
+    } catch (e) { console.error("Session cleanup error:", e.message); }
+  };
+  setInterval(cleanupSessions, 6 * 60 * 60 * 1000);
+  cleanupSessions(); // run once at startup
 });
 
 export default app;
